@@ -12,6 +12,12 @@ public protocol StepLogStore {
   /// The persistence-only `updatedAt` bookkeeping is the store's concern, not the
   /// caller's; the domain passes day + steps and nothing more.
   func upsert(_ days: [DailySteps]) throws
+  /// Replaces the cached days within the inclusive interval in one operation.
+  ///
+  /// Omitted days are removed because the source leaves out empty buckets.
+  /// Days outside the interval are ignored. If a day appears more than once,
+  /// its last value wins.
+  func replaceLogs(in interval: DayInterval, with days: [DailySteps]) throws
   /// Returns the stored days within `interval` (both bounds inclusive), sorted
   /// ascending by day.
   func logs(in interval: DayInterval) throws -> [DailySteps]

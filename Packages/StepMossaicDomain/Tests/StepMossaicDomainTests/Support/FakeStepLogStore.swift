@@ -27,6 +27,14 @@ final class FakeStepLogStore: StepLogStore {
     for daily in days { storage[daily.day] = daily }
   }
 
+  func replaceLogs(in interval: DayInterval, with days: [DailySteps]) throws {
+    if let errorToThrow { throw errorToThrow }
+    storage = storage.filter { !interval.contains($0.key) }
+    for daily in days where interval.contains(daily.day) {
+      storage[daily.day] = daily
+    }
+  }
+
   func logs(in interval: DayInterval) throws -> [DailySteps] {
     if let errorToThrow { throw errorToThrow }
     return storage.values

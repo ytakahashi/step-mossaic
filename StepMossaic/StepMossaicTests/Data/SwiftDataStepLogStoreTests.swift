@@ -1,5 +1,6 @@
 import Foundation
 import StepMossaicDomain
+import SwiftData
 import Testing
 
 @testable import StepMossaic
@@ -44,6 +45,51 @@ func stepLogStoreFetchesInclusiveRangeSorted() throws {
 
   // Assert
   #expect(logs.map(\.steps) == [100, 300])
+}
+
+@MainActor
+@Test("Replacing logs includes both bounds and preserves the days outside them")
+func stepLogStoreReplacesInclusiveRange() throws {
+  // Arrange
+  let store = try makeStore()
+  let before = DailySteps(day: makeDay(2026, 6, 1), steps: 100)
+  let start = DailySteps(day: makeDay(2026, 6, 2), steps: 200)
+  let inserted = DailySteps(day: makeDay(2026, 6, 3), steps: 300)
+  let end = DailySteps(day: makeDay(2026, 6, 4), steps: 400)
+  let after = DailySteps(day: makeDay(2026, 6, 5), steps: 500)
+  let updatedEnd = DailySteps(day: end.day, steps: 450)
+  try store.upsert([before, start, end, after])
+
+  // Act
+  try store.replaceLogs(
+    in: DayInterval(start: start.day, end: end.day),
+    with: [inserted, updatedEnd, DailySteps(day: after.day, steps: 999)]
+  )
+
+  // Assert
+  let logs = try store.logs(in: DayInterval(start: before.day, end: after.day))
+  #expect(logs == [before, inserted, updatedEnd, after])
+}
+
+@MainActor
+@Test("Replacing the last day removes a record written in another time zone")
+func stepLogStoreReplacesEndDayAfterTimeZoneChange() throws {
+  // Arrange
+  let context = try InMemoryStore.makeContext()
+  let store = SwiftDataStepLogStore(context: context, calendar: testCalendar)
+  let day = makeDay(2026, 6, 1)
+  let interval = DayInterval(start: day, end: day)
+  let oldMidnight = day.start.addingTimeInterval(7 * 60 * 60)
+  context.insert(DailyStepLogRecord(date: oldMidnight, steps: 200, updatedAt: oldMidnight))
+  try context.save()
+
+  // Act
+  let replacement = DailySteps(day: day, steps: 300)
+  try store.replaceLogs(in: interval, with: [replacement])
+
+  // Assert
+  let throughNextDay = DayInterval(start: day, end: makeDay(2026, 6, 2))
+  #expect(try store.logs(in: throughNextDay) == [replacement])
 }
 
 @MainActor

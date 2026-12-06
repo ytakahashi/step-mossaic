@@ -7,9 +7,11 @@
   /// never depends on the test target.
   final class UITestFakeStepSource: StepSource, @unchecked Sendable {
     private var status: HealthAuthorizationStatus
+    private let days: [DailySteps]
 
-    init(status: HealthAuthorizationStatus) {
+    init(status: HealthAuthorizationStatus, days: [DailySteps]) {
       self.status = status
+      self.days = days
     }
 
     func authorizationStatus() -> HealthAuthorizationStatus { status }
@@ -19,9 +21,11 @@
       status = .requested
     }
 
-    func earliestSampleDate() async throws -> Date? { nil }
+    func earliestSampleDate() async throws -> Date? { days.map(\.day).min()?.start }
 
-    func dailySteps(in interval: DayInterval) async throws -> [DailySteps] { [] }
+    func dailySteps(in interval: DayInterval) async throws -> [DailySteps] {
+      days.filter { interval.contains($0.day) }
+    }
 
     func observeTodayUpdates() -> AsyncStream<Void> {
       AsyncStream { $0.finish() }

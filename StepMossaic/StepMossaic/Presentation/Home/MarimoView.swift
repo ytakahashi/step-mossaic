@@ -260,7 +260,7 @@ nonisolated struct MarimoGeometry {
 
 /// SwiftUI `Shape` wrapping `MarimoGeometry`, so the body can be filled, masked,
 /// stroked, and blurred like any other shape across the layers.
-struct MarimoBlob: Shape {
+nonisolated struct MarimoBlob: Shape {
   var geometry: MarimoGeometry
   func path(in rect: CGRect) -> Path { geometry.path(in: rect.size) }
 }

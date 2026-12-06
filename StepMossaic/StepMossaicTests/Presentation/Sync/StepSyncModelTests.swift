@@ -211,29 +211,20 @@ private final class PausingDailyStepsSource: StepSource, @unchecked Sendable {
   }
 }
 
-/// Step source whose live-tick stream is driven by hand (`emitTick()` /
-/// `finishTicks()`) rather than firing a fixed burst at stream-creation time,
-/// combined with a `dailySteps(in:)` that pauses on its first call. A source
-/// that just yields N ticks upfront makes coalescing a real Task-scheduling
-/// race (how many land before the coordinator's forwarding task reacts is
-/// scheduler luck); driving ticks by hand instead lets a test pin the exact
-/// moment further ticks arrive relative to an in-flight sync.
+/// Sends an initial tick and pauses its sync so a test can relay two more
+/// ticks while that sync is in flight.
 private final class ControlledTickSource: StepSource, @unchecked Sendable {
   var status: HealthAuthorizationStatus = .requested
   private let stepsToReturn: [DailySteps]
   private(set) var dailyStepsRequestCount = 0
 
-  private var tickContinuation: AsyncStream<Void>.Continuation?
   private var didPauseOnce = false
   private var pausedContinuation: CheckedContinuation<Void, Never>?
   private var waitContinuation: CheckedContinuation<Void, Never>?
-  /// Resumed once `observeTodayUpdates()` has actually been called, so a test
-  /// can wait for the stream to exist before calling `emitTick()`. Needed
-  /// because `Task { await model.observeLiveUpdates() }` only *schedules* that
-  /// work — the very next line of the test runs before the task body has
-  /// reached `observeTodayUpdates()`, so `emitTick()` called too early would
-  /// silently no-op against a still-nil `tickContinuation`.
-  private var observingContinuation: CheckedContinuation<Void, Never>?
+  @MainActor private var tickIndex = 0
+  @MainActor private var burstRequested = false
+  @MainActor private var burstStart: CheckedContinuation<Void, Never>?
+  @MainActor private var burstEnd: CheckedContinuation<Void, Never>?
 
   init(stepsToReturn: [DailySteps]) {
     self.stepsToReturn = stepsToReturn
@@ -261,31 +252,37 @@ private final class ControlledTickSource: StepSource, @unchecked Sendable {
   }
 
   func observeTodayUpdates() -> AsyncStream<Void> {
-    AsyncStream { continuation in
-      tickContinuation = continuation
-      observingContinuation?.resume()
-      observingContinuation = nil
+    AsyncStream(unfolding: { await self.nextTick() })
+  }
+
+  @MainActor
+  private func nextTick() async -> Void? {
+    defer { tickIndex += 1 }
+    switch tickIndex {
+    case 0, 2:
+      return ()
+    case 1:
+      if !burstRequested {
+        await withCheckedContinuation { burstStart = $0 }
+      }
+      return ()
+    default:
+      // The relay requests the next tick only after forwarding the previous one.
+      burstEnd?.resume()
+      burstEnd = nil
+      return nil
     }
   }
 
-  /// Waits until `observeTodayUpdates()` has been called, so `emitTick()`
-  /// can't be called before the stream exists to receive it.
-  func waitUntilObserving() async {
-    guard tickContinuation == nil else { return }
+  /// Releases the two burst ticks and waits until the coordinator has relayed both.
+  @MainActor
+  func relayBurst() async {
     await withCheckedContinuation { continuation in
-      observingContinuation = continuation
+      burstEnd = continuation
+      burstRequested = true
+      burstStart?.resume()
+      burstStart = nil
     }
-  }
-
-  /// Emits one live tick. Synchronous and never suspends, so a test can create a
-  /// burst while the first sync is still paused; the production coalescing
-  /// guarantee comes from `StepSyncModel` not reading ahead while that sync runs.
-  func emitTick() {
-    tickContinuation?.yield(())
-  }
-
-  func finishTicks() {
-    tickContinuation?.finish()
   }
 
   func waitForFirstDailyStepsRequest() async {
@@ -459,46 +456,10 @@ func rapidLiveTicksCoalesce() async throws {
     now: { today })
   let model = StepSyncModel(coordinator: coordinator)
 
-  // Act: observe live updates in the background, then drive the burst by hand
-  // instead of letting the source fire a fixed number of ticks upfront and
-  // hoping real scheduling coalesces them.
+  // Act
   let observeTask = Task { await model.observeLiveUpdates() }
-
-  // `Task { }` only schedules that work — this line runs before its body has
-  // reached `observeTodayUpdates()`. Without waiting here, `emitTick()` below
-  // would race a still-nil stream and silently drop the tick, hanging the test
-  // forever on the `waitForFirstDailyStepsRequest()` that follows.
-  await source.waitUntilObserving()
-
-  // The first tick kicks off a differential sync, which pauses on its
-  // `dailySteps` read. `waitForFirstDailyStepsRequest()` only returns once that
-  // read has actually started — which, since everything here runs
-  // cooperatively on the main actor, guarantees the coordinator's forwarding
-  // task has already relayed this tick and looped back to await the next one.
-  source.emitTick()
   await source.waitForFirstDailyStepsRequest()
-
-  // Two more ticks arrive while that sync is still in flight. Since
-  // `observeLiveUpdates()` is awaiting the first drain rather than reading ahead,
-  // the coordinator's newest-only buffer exposes the burst as one relayed signal.
-  source.emitTick()
-  source.emitTick()
-  source.finishTicks()
-
-  // Release the paused read: the first sync completes, then the single
-  // coalesced signal above drives exactly one more (unpaused) sync before the
-  // now-finished tick stream ends the observation loop.
-  //
-  // Unlike `rebuildDuringInFlightDifferentialSyncStillFullBackfills` and
-  // `syncQueuesFollowUpWhenStartOverlaps` below, this test does not pin the
-  // race by holding a continuation open until the overlap is confirmed — the
-  // two `emitTick()` calls above just queue their resumption ahead of this
-  // one in program order and rely on the cooperative scheduler draining
-  // already-ready work in that same order. That has held up over repeated
-  // full-suite runs, but it is a softer guarantee than the other two tests'
-  // pinned overlap. If this test ever turns flaky again, this ordering
-  // assumption — not the `enqueue`/`runTask` fold logic itself — is the first
-  // place to look.
+  await source.relayBurst()
   source.releaseFirstDailyStepsRequest()
   await observeTask.value
 

@@ -23,6 +23,19 @@ public struct MarimoFreezePolicy: Equatable, Sendable {
     self.gracePeriodDays = gracePeriodDays
   }
 
+  /// Returns the oldest month still in grace, or the current month if all
+  /// previous months have locked.
+  public func earliestUnlockedMonth(now: Day, calendar: Calendar) -> YearMonth {
+    var earliest = YearMonth(date: now.start, calendar: calendar)
+    var previous = earliest.previous()
+    // Earlier months have earlier lock boundaries under the same grace period.
+    while lockState(for: previous, now: now, calendar: calendar) == .grace {
+      earliest = previous
+      previous = earliest.previous()
+    }
+    return earliest
+  }
+
   /// Returns the lock state of `yearMonth`'s marimo as of `now`.
   ///
   /// - The current month is `.growing`; a future month is too, since it cannot

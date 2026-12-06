@@ -111,25 +111,67 @@ func backfillSkippedWhenNoSamples() async throws {
 }
 
 @MainActor
-@Test("Subsequent sync re-fetches only from the last synced day to today")
-func differentialSyncFetchesOnlyRecentWindow() async throws {
-  // Arrange: already synced through Feb 1; today is Feb 10.
+@Test("Differential sync starts at the anchor when it predates the unlocked month")
+func differentialSyncCatchesUpFromEarlierAnchor() async throws {
+  // Arrange: January has locked, but the anchor precedes February.
   let source = FakeStepSource(
     earliest: makeDate(2026, 1, 1),
     stepsByDay: [makeDay(2026, 2, 9): 6_000]
   )
-  let store = FakeStepLogStore(anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 2, 1)))
+  let store = FakeStepLogStore(anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 1, 31)))
   let coordinator = makeCoordinator(source: source, store: store, today: makeDate(2026, 2, 10))
 
   // Act
   try await coordinator.sync()
 
-  // Assert: only the Feb 1 .. Feb 10 window is re-read, not the whole history.
+  // Assert
   #expect(
     source.requestedIntervals == [
-      DayInterval(start: makeDay(2026, 2, 1), end: makeDay(2026, 2, 10))
+      DayInterval(start: makeDay(2026, 1, 31), end: makeDay(2026, 2, 10))
     ])
   #expect(try store.anchorState()?.lastSyncedDate == makeDate(2026, 2, 10))
+}
+
+@MainActor
+@Test("Differential sync removes the cached day when its samples are deleted")
+func differentialSyncRemovesOmittedDay() async throws {
+  // Arrange
+  let deletedDay = makeDay(2026, 6, 7)
+  let remainingDay = makeDay(2026, 6, 15)
+  let remaining = DailySteps(day: remainingDay, steps: 3_000)
+  let source = FakeStepSource(stepsByDay: [remainingDay: remaining.steps])
+  let store = FakeStepLogStore(
+    seedLogs: [DailySteps(day: deletedDay, steps: 6_000), remaining],
+    anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 20))
+  )
+  let coordinator = makeCoordinator(source: source, store: store, today: makeDate(2026, 6, 21))
+
+  // Act
+  try await coordinator.sync()
+
+  // Assert
+  let june = YearMonth(year: 2026, month: 6).interval(calendar: calendar)
+  #expect(try store.logs(in: june) == [remaining])
+  #expect(try coordinator.coverage().firstAvailableDay == remainingDay)
+}
+
+@MainActor
+@Test("Differential sync keeps its range valid when the anchor is in the future")
+func differentialSyncHandlesClockRollback() async throws {
+  // Arrange
+  let source = FakeStepSource()
+  let store = FakeStepLogStore(anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 7, 2)))
+  let coordinator = makeCoordinator(source: source, store: store, today: makeDate(2026, 6, 30))
+
+  // Act
+  try await coordinator.sync()
+
+  // Assert
+  #expect(
+    source.requestedIntervals == [
+      DayInterval(start: makeDay(2026, 6, 1), end: makeDay(2026, 6, 30))
+    ])
+  #expect(try store.anchorState()?.lastSyncedDate == makeDate(2026, 6, 30))
 }
 
 @MainActor
@@ -332,31 +374,99 @@ func refreshFreezesPastMonthsNotCurrent() throws {
 }
 
 @MainActor
-@Test("A grace-period month is frozen unlocked and regenerated on the next run")
-func refreshRegeneratesGraceMonth() throws {
-  // Arrange: only May is complete, and today (June 3) is within May's 5-day grace.
+@Test("Differential sync brings late samples into the grace-period marimo")
+func differentialSyncRegeneratesGraceMonthWithLateSamples() async throws {
+  // Arrange
+  let may = YearMonth(year: 2026, month: 5)
+  let existingDay = makeDay(2026, 5, 10)
+  let lateDay = makeDay(2026, 5, 20)
   let store = FakeStepLogStore(
-    seedLogs: [DailySteps(day: makeDay(2026, 5, 10), steps: 6_000)],
-    anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 3))
+    seedLogs: [DailySteps(day: existingDay, steps: 6_000)],
+    anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 2))
   )
+  let source = FakeStepSource(stepsByDay: [existingDay: 6_000, lateDay: 3_000])
   let marimoStore = FakeMarimoStore()
   let coordinator = makeCoordinator(
-    source: FakeStepSource(), store: store, today: makeDate(2026, 6, 3), marimoStore: marimoStore)
-
-  // Act: first reconcile freezes May unlocked.
+    source: source, store: store, today: makeDate(2026, 6, 3), marimoStore: marimoStore)
   try coordinator.refreshFrozenMarimos()
-  let afterFirst = try #require(try marimoStore.frozenMarimo(for: YearMonth(year: 2026, month: 5)))
+  let before = try #require(try marimoStore.frozenMarimo(for: may))
 
-  // A late sample lands in May, then a second reconcile runs while still in grace.
-  try store.upsert([DailySteps(day: makeDay(2026, 5, 20), steps: 3_000)])
+  // Act
+  try await coordinator.sync()
   try coordinator.refreshFrozenMarimos()
-  let afterSecond = try #require(try marimoStore.frozenMarimo(for: YearMonth(year: 2026, month: 5)))
 
-  // Assert: a grace month stays unlocked and absorbs the late sample (6k -> 9k).
-  #expect(afterFirst.isLocked == false)
-  #expect(afterFirst.totalSteps == 6_000)
-  #expect(afterSecond.isLocked == false)
-  #expect(afterSecond.totalSteps == 9_000)
+  // Assert
+  let after = try #require(try marimoStore.frozenMarimo(for: may))
+  #expect(before.isLocked == false)
+  #expect(before.totalSteps == 6_000)
+  #expect(after.isLocked == false)
+  #expect(after.totalSteps == 9_000)
+  #expect(
+    source.requestedIntervals == [
+      DayInterval(start: makeDay(2026, 5, 1), end: makeDay(2026, 6, 3))
+    ])
+}
+
+@MainActor
+@Test("An empty differential result preserves cached steps and the grace-period marimo")
+func differentialSyncPreservesCacheWhenSourceReturnsNoData() async throws {
+  // Arrange
+  let may = YearMonth(year: 2026, month: 5)
+  let today = makeDate(2026, 6, 3)
+  let cached = [
+    DailySteps(day: makeDay(2026, 5, 10), steps: 6_000),
+    DailySteps(day: makeDay(2026, 6, 2), steps: 3_000),
+  ]
+  let store = FakeStepLogStore(
+    seedLogs: cached, anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 2)))
+  let source = FakeStepSource()
+  let marimoStore = FakeMarimoStore()
+  let coordinator = makeCoordinator(
+    source: source, store: store, today: today, marimoStore: marimoStore)
+  try coordinator.refreshFrozenMarimos()
+  let graceMarimo = try #require(try marimoStore.frozenMarimo(for: may))
+
+  // Act
+  try await coordinator.sync()
+  try coordinator.refreshFrozenMarimos()
+
+  // Assert
+  let interval = DayInterval(start: makeDay(2026, 5, 1), end: makeDay(2026, 6, 3))
+  #expect(source.requestedIntervals == [interval])
+  #expect(try store.logs(in: interval) == cached)
+  #expect(try store.anchorState()?.lastSyncedDate == today)
+  #expect(graceMarimo.isLocked == false)
+  #expect(try marimoStore.frozenMarimo(for: may) == graceMarimo)
+}
+
+@MainActor
+@Test("Differential sync skips the previous month once its grace period ends")
+func differentialSyncSkipsPreviousMonthAfterGrace() async throws {
+  // Arrange
+  let may = YearMonth(year: 2026, month: 5)
+  let mayDay = makeDay(2026, 5, 10)
+  let cachedMay = DailySteps(day: mayDay, steps: 6_000)
+  let store = FakeStepLogStore(
+    seedLogs: [cachedMay], anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 5)))
+  let source = FakeStepSource(stepsByDay: [mayDay: 9_000])
+  let marimoStore = FakeMarimoStore()
+  let coordinator = makeCoordinator(
+    source: source, store: store, today: makeDate(2026, 6, 6), marimoStore: marimoStore)
+  try coordinator.refreshFrozenMarimos()
+  let locked = try #require(try marimoStore.frozenMarimo(for: may))
+
+  // Act
+  try await coordinator.sync()
+  try coordinator.refreshFrozenMarimos()
+
+  // Assert
+  #expect(
+    source.requestedIntervals == [
+      DayInterval(start: makeDay(2026, 6, 1), end: makeDay(2026, 6, 6))
+    ])
+  #expect(try store.logs(in: may.interval(calendar: calendar)) == [cachedMay])
+  #expect(locked.isLocked)
+  #expect(try marimoStore.frozenMarimo(for: may) == locked)
 }
 
 @MainActor

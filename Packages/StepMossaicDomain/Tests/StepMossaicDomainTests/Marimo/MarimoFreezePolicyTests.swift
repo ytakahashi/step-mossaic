@@ -78,3 +78,42 @@ func zeroGracePeriodLocksImmediately() {
   // Assert
   #expect(state == .locked)
 }
+
+@Test("The earliest unlocked month advances when the previous month's grace ends")
+func earliestUnlockedMonthFollowsGraceBoundary() {
+  // Arrange
+  let policy = MarimoFreezePolicy(gracePeriodDays: 5)
+  let december = YearMonth(year: 2025, month: 12)
+  let january = YearMonth(year: 2026, month: 1)
+
+  // Act & Assert
+  #expect(
+    policy.earliestUnlockedMonth(now: makeDay(2026, 1, 5), calendar: defaultCalendar) == december)
+  #expect(
+    policy.earliestUnlockedMonth(now: makeDay(2026, 1, 6), calendar: defaultCalendar) == january)
+}
+
+@Test("With zero grace days, only the current month is unlocked on its first day")
+func earliestUnlockedMonthWithZeroGrace() {
+  // Arrange
+  let policy = MarimoFreezePolicy(gracePeriodDays: 0)
+
+  // Act & Assert
+  #expect(
+    policy.earliestUnlockedMonth(now: makeDay(2026, 6, 1), calendar: defaultCalendar)
+      == YearMonth(year: 2026, month: 6))
+}
+
+@Test("The earliest unlocked month can precede the previous month during a long grace period")
+func earliestUnlockedMonthWithMultiMonthGrace() {
+  // Arrange: January stays in grace through March 2 in a non-leap year.
+  let policy = MarimoFreezePolicy(gracePeriodDays: 30)
+
+  // Act & Assert
+  #expect(
+    policy.earliestUnlockedMonth(now: makeDay(2026, 3, 2), calendar: defaultCalendar)
+      == YearMonth(year: 2026, month: 1))
+  #expect(
+    policy.earliestUnlockedMonth(now: makeDay(2026, 3, 3), calendar: defaultCalendar)
+      == YearMonth(year: 2026, month: 2))
+}

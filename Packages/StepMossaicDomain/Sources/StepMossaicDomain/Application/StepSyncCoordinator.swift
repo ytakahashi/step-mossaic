@@ -95,9 +95,10 @@ public final class StepSyncCoordinator {
   }
 
   /// Brings the cache up to date, choosing the path from the stored anchor:
-  /// the first run (no anchor) backfills the whole history, later runs re-read
-  /// only the window since the last sync. `onProgress` is invoked on the main
-  /// actor and always ends with `.finished`.
+  /// the first run (no anchor) backfills the whole history. Later runs re-read
+  /// from the earlier of the last synced day and the first day of the earliest
+  /// unlocked month. `onProgress` runs on the main actor and ends with
+  /// `.finished` on success.
   public func sync(onProgress: (SyncProgress) -> Void = { _ in }) async throws {
     // Pin the sync instant once per run so the queried interval end and the saved
     // anchor stay consistent even if the work straddles local midnight; reading
@@ -123,8 +124,8 @@ public final class StepSyncCoordinator {
   /// yet (re)resolved, so coverage is derived from what has been synced:
   /// - `firstAvailableDay` is the earliest cached day. Since 0-step days are not
   ///   stored, that is the user's first day with samples — the same day a live
-  ///   earliest-sample query would report — and it also stays consistent with
-  ///   differential sync, which does not backfill older history.
+  ///   earliest-sample query would report after a full backfill. Replacing a
+  ///   range can move this boundary when the earliest samples change.
   /// - `lastSyncedDay` is how far sync has reached (the anchor), falling back to
   ///   today before the first sync so an empty interval is still valid.
   public func coverage() throws -> StepDataCoverage {
@@ -275,18 +276,18 @@ public final class StepSyncCoordinator {
     onProgress(.syncing)
 
     let lastSynced = Day(containing: anchor.lastSyncedDate, calendar: calendar)
-    // Re-reads only the last-synced-day..today window. This catches new days and
-    // same-day corrections, but by design does NOT pick up edits to days before
-    // `lastSynced` or historical samples that arrive late (e.g. a delayed sync or
-    // a device restore backfilling old data). Recovering those is the job of a
-    // full cache rebuild; re-scanning the whole history every launch is the cost
-    // this trade deliberately avoids.
-    //
-    // Clamp the start to today so a clock that moved backward can't form an
-    // invalid (start > end) interval; re-reading the last synced day is harmless.
-    let interval = DayInterval(start: min(lastSynced, syncDay), end: syncDay)
+    // Re-read every day that can still affect a grace-period marimo. Locked
+    // months outside the catch-up window require a full cache rebuild.
+    let earliestUnlocked = freezePolicy.earliestUnlockedMonth(now: syncDay, calendar: calendar)
+    let unlockedStart = earliestUnlocked.interval(calendar: calendar).start
+    // The month start also bounds the range when the anchor is in the future.
+    let interval = DayInterval(start: min(lastSynced, unlockedStart), end: syncDay)
     let daily = try await callSource({ try await source.dailySteps(in: interval) })
-    try callPersistence { try stepLogStore.upsert(daily) }
+    // HealthKit also returns no data when read access is denied. An empty
+    // result cannot establish that the cached samples were deleted.
+    if !daily.isEmpty {
+      try callPersistence { try stepLogStore.replaceLogs(in: interval, with: daily) }
+    }
 
     try callPersistence { try stepLogStore.saveAnchor(SyncAnchor(lastSyncedDate: syncDate)) }
   }

@@ -34,27 +34,23 @@
       if self == .persistenceFailure {
         return AppStartupModel(makeContainer: { throw UITestScenarioError.forcedFailure })
       }
+      let now = Date()
+      let days = self == .withData ? UITestFixtures.sampleData(now: now, calendar: .current) : []
+      let status: HealthAuthorizationStatus =
+        self == .healthNotDetermined ? .notDetermined : .requested
       return AppStartupModel(
         makeContainer: {
           let container = try AppModelContainer.make(inMemory: true)
           if self == .withData {
-            try UITestFixtures.seedSampleData(into: container)
+            try UITestFixtures.seed(days, anchor: now, into: container)
           }
           return container
         },
         makeEnvironment: { container in
-          AppEnvironment(modelContainer: container, source: makeStepSource())
+          AppEnvironment(
+            modelContainer: container, source: UITestFakeStepSource(status: status, days: days))
         }
       )
-    }
-
-    private func makeStepSource() -> any StepSource {
-      switch self {
-      case .healthNotDetermined:
-        return UITestFakeStepSource(status: .notDetermined)
-      case .emptyState, .withData, .persistenceFailure:
-        return UITestFakeStepSource(status: .requested)
-      }
     }
   }
 

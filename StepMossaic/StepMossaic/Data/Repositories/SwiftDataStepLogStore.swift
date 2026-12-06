@@ -38,6 +38,17 @@ final class SwiftDataStepLogStore {
     )
     return try context.fetch(descriptor).first
   }
+
+  private func logRecords(in interval: DayInterval) -> FetchDescriptor<DailyStepLogRecord> {
+    // Match Day(containing:) for both bounds, including records whose stored
+    // midnight falls at a different local time after a time zone change.
+    let start = interval.start.start
+    let end = interval.end.adding(days: 1, calendar: calendar).start
+    return FetchDescriptor(
+      predicate: #Predicate { $0.date >= start && $0.date < end },
+      sortBy: [SortDescriptor(\.date, order: .forward)]
+    )
+  }
 }
 
 extension SwiftDataStepLogStore: @MainActor StepLogStore {
@@ -62,15 +73,36 @@ extension SwiftDataStepLogStore: @MainActor StepLogStore {
     try context.save()
   }
 
+  /// Replaces the inclusive range, removing cached days omitted by the source.
+  func replaceLogs(in interval: DayInterval, with days: [DailySteps]) throws {
+    var replacements = Dictionary(
+      days.lazy.filter { interval.contains($0.day) }.map { ($0.day.start, $0) },
+      uniquingKeysWith: { _, last in last })
+    let records = try context.fetch(logRecords(in: interval))
+    let timestamp = now()
+
+    // Keep existing date identities so the replacement owns one row per unique key.
+    for record in records {
+      if let daily = replacements.removeValue(forKey: record.date) {
+        record.apply(daily, updatedAt: timestamp)
+      } else {
+        context.delete(record)
+      }
+    }
+    for daily in replacements.values {
+      context.insert(DailyStepLogRecord(daily, updatedAt: timestamp))
+    }
+    do {
+      try context.save()
+    } catch {
+      context.rollback()
+      throw error
+    }
+  }
+
   /// Returns the days within `interval`, both bounds inclusive, sorted ascending.
   func logs(in interval: DayInterval) throws -> [DailySteps] {
-    let start = interval.start.start
-    let end = interval.end.start
-    let descriptor = FetchDescriptor<DailyStepLogRecord>(
-      predicate: #Predicate { $0.date >= start && $0.date <= end },
-      sortBy: [SortDescriptor(\.date, order: .forward)]
-    )
-    return try context.fetch(descriptor).map { $0.toDomain(calendar: calendar) }
+    try context.fetch(logRecords(in: interval)).map { $0.toDomain(calendar: calendar) }
   }
 
   /// Returns the earliest stored day, fetching a single row rather than scanning.

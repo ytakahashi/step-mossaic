@@ -18,8 +18,8 @@ public protocol StepLogStore {
   /// Days outside the interval are ignored. If a day appears more than once,
   /// its last value wins.
   func replaceLogs(in interval: DayInterval, with days: [DailySteps]) throws
-  /// Returns the stored days within `interval` (both bounds inclusive), sorted
-  /// ascending by day.
+  /// Returns at most one log per day within `interval` (both bounds inclusive),
+  /// sorted ascending by day.
   func logs(in interval: DayInterval) throws -> [DailySteps]
   /// The earliest stored day, or `nil` if the cache is empty.
   ///

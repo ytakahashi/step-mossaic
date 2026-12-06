@@ -100,9 +100,25 @@ extension SwiftDataStepLogStore: @MainActor StepLogStore {
     }
   }
 
-  /// Returns the days within `interval`, both bounds inclusive, sorted ascending.
+  /// Returns one log per cached local day in the inclusive interval, in ascending order.
+  /// For duplicate days, the latest `updatedAt` wins, with the later stored date
+  /// breaking ties.
+  /// Reading leaves the persisted records intact.
   func logs(in interval: DayInterval) throws -> [DailySteps] {
-    try context.fetch(logRecords(in: interval)).map { $0.toDomain(calendar: calendar) }
+    let recordsByDay = try Dictionary(
+      context.fetch(logRecords(in: interval)).map {
+        (Day(containing: $0.date, calendar: calendar), $0)
+      },
+      uniquingKeysWith: { current, candidate in
+        // An older record can match the current day's midnight after a time zone change.
+        // The unique stored date makes the result independent of fetch order.
+        (current.updatedAt, current.date) < (candidate.updatedAt, candidate.date)
+          ? candidate : current
+      }
+    )
+    return recordsByDay.values
+      .map { $0.toDomain(calendar: calendar) }
+      .sorted { $0.day < $1.day }
   }
 
   /// Returns the earliest stored day, fetching a single row rather than scanning.

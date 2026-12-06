@@ -14,7 +14,8 @@ private func makeStore() throws -> SwiftDataStepLogStore {
 @Test("Inserts new days and updates an existing day in place")
 func stepLogStoreUpsertsByDate() throws {
   // Arrange
-  let store = try makeStore()
+  let context = try InMemoryStore.makeContext()
+  let store = SwiftDataStepLogStore(context: context, calendar: testCalendar)
   let day = makeDay(2026, 6, 1)
   try store.upsert([DailySteps(day: day, steps: 1000)])
 
@@ -23,7 +24,7 @@ func stepLogStoreUpsertsByDate() throws {
 
   // Assert
   let logs = try store.logs(in: DayInterval(start: day, end: day))
-  #expect(logs.count == 1)
+  #expect(try context.fetchCount(FetchDescriptor<DailyStepLogRecord>()) == 1)
   #expect(logs.first?.steps == 2500)
 }
 
@@ -45,6 +46,54 @@ func stepLogStoreFetchesInclusiveRangeSorted() throws {
 
   // Assert
   #expect(logs.map(\.steps) == [100, 300])
+}
+
+@MainActor
+@Test("Returns the latest synced total per local day in order without modifying the cache")
+func stepLogStorePrefersLatestUpdateAfterTimeZoneChange() throws {
+  // Arrange
+  let context = try InMemoryStore.makeContext()
+  let before = DailySteps(day: makeDay(2026, 5, 31), steps: 100)
+  let updated = DailySteps(day: makeDay(2026, 6, 1), steps: 250)
+  let after = DailySteps(day: makeDay(2026, 6, 2), steps: 300)
+  let interval = DayInterval(start: before.day, end: after.day)
+  var tokyoCalendar = testCalendar
+  tokyoCalendar.timeZone = TimeZone(identifier: "Asia/Tokyo")!
+  let tokyoDay = Day(containing: after.day.start, calendar: tokyoCalendar)
+  let tokyoStore = SwiftDataStepLogStore(
+    context: context, calendar: tokyoCalendar, now: { makeDate(2026, 6, 3) })
+  let utcStore = SwiftDataStepLogStore(
+    context: context, calendar: testCalendar, now: { makeDate(2026, 6, 4) })
+
+  // The Tokyo record has the later stored date, so returning the UTC total proves updatedAt takes precedence.
+  try tokyoStore.upsert([DailySteps(day: tokyoDay, steps: 200)])
+  try utcStore.upsert([after, updated, before])
+
+  // Act
+  let logs = try utcStore.logs(in: interval)
+
+  // Assert
+  #expect(logs == [before, updated, after])
+  #expect(!context.hasChanges)
+  #expect(try context.fetchCount(FetchDescriptor<DailyStepLogRecord>()) == 4)
+}
+
+@MainActor
+@Test("Prefers the later stored instant when duplicate logs share an update timestamp")
+func stepLogStoreBreaksUpdateTimestampTiesByStoredDate() throws {
+  // Arrange
+  let context = try InMemoryStore.makeContext()
+  let store = SwiftDataStepLogStore(context: context, calendar: testCalendar)
+  let day = makeDay(2026, 6, 1)
+  let interval = DayInterval(start: day, end: day)
+  let updatedAt = makeDate(2026, 6, 2)
+  let laterMidnight = day.start.addingTimeInterval(15 * 60 * 60)
+  context.insert(DailyStepLogRecord(date: laterMidnight, steps: 200, updatedAt: updatedAt))
+  context.insert(DailyStepLogRecord(date: day.start, steps: 100, updatedAt: updatedAt))
+  try context.save()
+
+  // Act & Assert
+  #expect(try store.logs(in: interval) == [DailySteps(day: day, steps: 200)])
 }
 
 @MainActor
@@ -76,7 +125,8 @@ func stepLogStoreReplacesInclusiveRange() throws {
 func stepLogStoreReplacesEndDayAfterTimeZoneChange() throws {
   // Arrange
   let context = try InMemoryStore.makeContext()
-  let store = SwiftDataStepLogStore(context: context, calendar: testCalendar)
+  let store = SwiftDataStepLogStore(
+    context: context, calendar: testCalendar, now: { makeDate(2026, 6, 2) })
   let day = makeDay(2026, 6, 1)
   let interval = DayInterval(start: day, end: day)
   let oldMidnight = day.start.addingTimeInterval(7 * 60 * 60)
@@ -90,6 +140,8 @@ func stepLogStoreReplacesEndDayAfterTimeZoneChange() throws {
   // Assert
   let throughNextDay = DayInterval(start: day, end: makeDay(2026, 6, 2))
   #expect(try store.logs(in: throughNextDay) == [replacement])
+  // A deduplicated read would hide the older record if replacement failed to delete it.
+  #expect(try context.fetchCount(FetchDescriptor<DailyStepLogRecord>()) == 1)
 }
 
 @MainActor

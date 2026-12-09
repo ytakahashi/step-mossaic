@@ -3,7 +3,7 @@ import StepMossaicDomain
 
 /// One week of the heatmap, drawn as a row: seven slots left-to-right by weekday.
 /// Weeks stack top-to-bottom, oldest first.
-struct HeatmapWeek: Identifiable {
+struct HeatmapWeek: Identifiable, Sendable {
   /// Week index from the start of the range; stable for `ForEach`.
   let id: Int
   /// Exactly seven slots, ordered by weekday from the calendar's `firstWeekday`.
@@ -15,7 +15,7 @@ struct HeatmapWeek: Identifiable {
 
 /// A single position in the weekday-aligned grid: a real day or padding that
 /// fills the partial first and last weeks.
-enum HeatmapSlot: Identifiable {
+enum HeatmapSlot: Identifiable, Sendable {
   case day(StepHeatmapCell)
   case padding(Int)
 

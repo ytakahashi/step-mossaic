@@ -26,27 +26,25 @@ public enum StepHeatmapGenerator {
     // cannot realistically occur.
     let days = interval.days(calendar: calendar)
 
-    // Available days within the interval and their steps (missing entry = 0).
-    let availableDays = days.filter { coverage.isAvailable($0) }
-    let availableSteps = availableDays.map { stepsByDay[$0] ?? 0 }
+    let steps = days.map { coverage.steps(on: $0, in: stepsByDay) }
+    let availableSteps = steps.compactMap { $0 }
 
     // Population for relativization: available positive days only. 0-step days
     // are excluded here but still counted in the average below.
     let positivePopulation = availableSteps.filter { $0 > 0 }
 
-    let cells = days.map { day -> StepHeatmapCell in
-      guard coverage.isAvailable(day) else {
+    let cells = zip(days, steps).map { day, daySteps -> StepHeatmapCell in
+      guard let daySteps else {
         return StepHeatmapCell(day: day, state: .unavailable)
       }
-      let steps = stepsByDay[day] ?? 0
-      let level = RelativeScaler.level(for: steps, in: positivePopulation, scale: levelScale)
-      return StepHeatmapCell(day: day, state: .available(steps: steps, level: level))
+      let level = RelativeScaler.level(for: daySteps, in: positivePopulation, scale: levelScale)
+      return StepHeatmapCell(day: day, state: .available(steps: daySteps, level: level))
     }
 
     let totalSteps = availableSteps.reduce(0, +)
     // Guard against an empty denominator when no day is available.
     let averageStepsPerAvailableDay =
-      availableDays.isEmpty ? 0 : Double(totalSteps) / Double(availableDays.count)
+      availableSteps.isEmpty ? 0 : Double(totalSteps) / Double(availableSteps.count)
 
     return StepHeatmap(
       interval: interval,

@@ -1,7 +1,7 @@
 import Foundation
 import StepMossaicDomain
 
-/// In-memory `StepLogStore` for `StepSyncModel` failure-path tests.
+/// In-memory `StepLogStore` for cache failure-path tests.
 ///
 /// The real `SwiftDataStepLogStore` backed by an in-memory `ModelContainer`
 /// cannot be made to fail deterministically, so persistence-failure tests use
@@ -19,6 +19,8 @@ final class FakeStepLogStore: StepLogStore {
   /// `coverage()`, so this isolates "sync succeeded, the coverage re-read
   /// failed" from a sync-time persistence failure.
   var earliestLoggedDayErrorToThrow: Error?
+  /// Fails the log read for this exact interval, leaving other cache reads available.
+  var logReadFailure: (interval: DayInterval, error: Error)?
   /// When set, only `reset()` throws this, independent of `errorToThrow`, so a
   /// test can fail a rebuild's reset while leaving every other call — including
   /// a would-be follow-up sync, if one incorrectly ran — free to succeed.
@@ -44,6 +46,9 @@ final class FakeStepLogStore: StepLogStore {
 
   func logs(in interval: DayInterval) throws -> [DailySteps] {
     if let errorToThrow { throw errorToThrow }
+    if let logReadFailure, logReadFailure.interval == interval {
+      throw logReadFailure.error
+    }
     return storage.values
       .filter { interval.contains($0.day) }
       .sorted { $0.day < $1.day }

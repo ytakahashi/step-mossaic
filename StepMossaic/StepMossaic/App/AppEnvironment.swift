@@ -21,6 +21,7 @@ final class AppEnvironment {
   private let marimoStore: any MarimoStore
   private let coordinator: StepSyncCoordinator
   private let calendar: Calendar
+  private let now: @MainActor () -> Date
 
   /// The single cache-sync owner, shared across every cache-backed section so the
   /// app drives one sync rather than one per view model.
@@ -36,6 +37,7 @@ final class AppEnvironment {
   ) {
     let context = ModelContext(modelContainer)
     let source = source ?? HealthKitStepSource(calendar: calendar)
+    let now: @MainActor () -> Date = { Date() }
     let stepLogStore = SwiftDataStepLogStore(context: context, calendar: calendar)
     let marimoStore = SwiftDataMarimoStore(context: context)
     // Marimo tuning is assembled here, in the composition root, rather than left as
@@ -47,7 +49,7 @@ final class AppEnvironment {
       stepLogStore: stepLogStore,
       marimoStore: marimoStore,
       calendar: calendar,
-      now: { Date() },
+      now: now,
       marimoConfig: marimoConfig,
       freezePolicy: MarimoFreezePolicy(gracePeriodDays: 5)
     )
@@ -57,6 +59,7 @@ final class AppEnvironment {
     self.marimoStore = marimoStore
     self.coordinator = coordinator
     self.calendar = calendar
+    self.now = now
     self.syncModel = StepSyncModel(coordinator: coordinator, reporter: DiagnosticsLogger.report)
   }
 
@@ -71,7 +74,7 @@ final class AppEnvironment {
       coordinator: coordinator,
       stepLogStore: stepLogStore,
       calendar: calendar,
-      today: { Date() }
+      today: now
     )
   }
 
@@ -87,7 +90,8 @@ final class AppEnvironment {
       marimoStore: marimoStore,
       stepLogStore: stepLogStore,
       coordinator: coordinator,
-      calendar: calendar
+      calendar: calendar,
+      now: now
     )
   }
 

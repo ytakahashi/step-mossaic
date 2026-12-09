@@ -28,4 +28,17 @@ public struct StepDataCoverage: Equatable, Sendable {
     guard let firstAvailableDay else { return false }
     return firstAvailableDay <= day && day <= lastSyncedDay
   }
+
+  /// Restricts coverage to days on or before `day`, including when a cached
+  /// sync date is in the future after the device clock changes.
+  public func clipped(through day: Day) -> Self {
+    let end = min(day, lastSyncedDay)
+    let start = firstAvailableDay.flatMap { $0 <= end ? $0 : nil }
+    return Self(firstAvailableDay: start, lastSyncedDay: end)
+  }
+
+  /// Returns zero for a missing log within coverage and `nil` outside coverage.
+  func steps(on day: Day, in stepsByDay: [Day: Int]) -> Int? {
+    isAvailable(day) ? (stepsByDay[day] ?? 0) : nil
+  }
 }

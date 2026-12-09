@@ -41,7 +41,7 @@ private func makeHarness(
     calendar: testCalendar, now: { today })
   let model = ShelfViewModel(
     marimoStore: marimoStore, stepLogStore: stepLogStore, coordinator: coordinator,
-    calendar: testCalendar)
+    calendar: testCalendar, now: { today })
   return (model, marimoStore)
 }
 
@@ -146,24 +146,62 @@ func shelfFailedStateWithoutCache() async throws {
 }
 
 @MainActor
-@Test("Month detail aggregates the tapped month from the cache")
+@Test("Month detail includes cached statistics for the selected month and its comparison")
 func monthDetailAggregatesMonth() throws {
-  // Arrange: April measured (two days), synced through June, with April frozen.
+  // Arrange
   let model = try makeHarness(
     frozen: [makeMarimo(2026, 4)],
     logs: [
+      DailySteps(day: makeDay(2026, 3, 30), steps: 1_000),
       DailySteps(day: makeDay(2026, 4, 5), steps: 5_000),
-      DailySteps(day: makeDay(2026, 4, 12), steps: 6_000),
+      DailySteps(day: makeDay(2026, 4, 12), steps: 13_000),
     ],
     anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 15))
   ).model
 
   // Act
   let detail = try #require(model.monthDetail(for: YearMonth(year: 2026, month: 4)))
+  let firstMonth = try #require(model.monthDetail(for: YearMonth(year: 2026, month: 3)))
 
-  // Assert: the total sums April's covered days, and the layout is ready to draw.
-  #expect(detail.totalSteps == 11_000)
+  // Assert
+  #expect(detail.summary.totalSteps == 18_000)
+  #expect(detail.summary.averageStepsPerAvailableDay == 600)
+  #expect(detail.summary.bestDay == DailySteps(day: makeDay(2026, 4, 12), steps: 13_000))
+  #expect(detail.summary.previousMonthChange == 0.2)
+  #expect(firstMonth.summary.previousMonthChange == nil)
   #expect(!detail.weeks.isEmpty)
   #expect(detail.referenceColumnCount > 0)
   #expect(detail.orderedWeekdaySymbols.count == 7)
+}
+
+@MainActor
+@Test("Month detail keeps selected statistics when only the previous log read fails")
+func monthDetailOmitsComparisonWhenPreviousReadFails() throws {
+  // Arrange
+  let now: @MainActor () -> Date = { makeDate(2026, 6, 15) }
+  let month = YearMonth(year: 2026, month: 4)
+  let best = DailySteps(day: makeDay(2026, 4, 12), steps: 6_000)
+  let stepLogStore = FakeStepLogStore(
+    seedLogs: [DailySteps(day: makeDay(2026, 3, 31), steps: 1_000), best],
+    anchor: SyncAnchor(lastSyncedDate: now()))
+  stepLogStore.logReadFailure = (
+    month.previous().interval(calendar: testCalendar),
+    CocoaError(.fileReadUnknown)
+  )
+  let marimoStore = FakeMarimoStore()
+  let coordinator = StepSyncCoordinator(
+    source: FakeStepSource(), stepLogStore: stepLogStore, marimoStore: marimoStore,
+    calendar: testCalendar, now: now)
+  let model = ShelfViewModel(
+    marimoStore: marimoStore, stepLogStore: stepLogStore, coordinator: coordinator,
+    calendar: testCalendar, now: now)
+
+  // Act
+  let detail = try #require(model.monthDetail(for: month))
+
+  // Assert
+  #expect(detail.summary.totalSteps == best.steps)
+  #expect(detail.summary.bestDay == best)
+  #expect(detail.summary.previousMonthChange == nil)
+  #expect(!detail.weeks.isEmpty)
 }

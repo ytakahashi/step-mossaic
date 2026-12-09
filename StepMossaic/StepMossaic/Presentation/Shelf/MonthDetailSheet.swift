@@ -2,8 +2,7 @@ import StepMossaicDomain
 import SwiftUI
 
 /// The month detail presented as a bottom sheet when a shelf marimo is tapped:
-/// the month's frozen marimo at full fidelity, its total and daily-average steps,
-/// and the month's heatmap.
+/// the month's frozen marimo at full fidelity, its step statistics and heatmap.
 ///
 /// Kept as a single-marimo surface (like Home) so the full-quality `MarimoView`
 /// only ever renders one at a time, while the shelf grid stays on cheap
@@ -36,6 +35,10 @@ struct MonthDetailSheet: View {
               referenceColumnCount: detail.referenceColumnCount,
               scrolls: false
             )
+            WeekdayRhythmView(
+              averages: detail.summary.weekdayAverages,
+              calendar: detail.calendar
+            )
           }
         }
         .padding()
@@ -49,12 +52,59 @@ struct MonthDetailSheet: View {
   }
 
   private func stats(_ detail: MonthDetail) -> some View {
-    HStack(alignment: .top) {
-      StepStat(title: "Total", steps: detail.totalSteps)
-      StepStat(
-        title: "Daily average",
-        steps: Int(detail.averageStepsPerAvailableDay.rounded()))
+    let summary = detail.summary
+    return VStack(alignment: .leading, spacing: 12) {
+      HStack(alignment: .top) {
+        StepStat(title: "Total", steps: summary.totalSteps)
+        VStack(alignment: .leading, spacing: 4) {
+          StepStat(
+            title: "Daily average",
+            steps: Int(summary.averageStepsPerAvailableDay.rounded()))
+          if let change = summary.previousMonthChange {
+            let previous = marimo.yearMonth.previous().interval(calendar: detail.calendar)
+            let month = previous.start.start.formatted(
+              dateStyle(calendar: detail.calendar).month(.abbreviated))
+            let percent = Self.comparisonPercent(change, locale: detail.calendar.locale ?? .current)
+            Text("\(percent) vs \(month)")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .accessibilityIdentifier("shelf.monthDetail.comparison")
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+
+      if let best = summary.bestDay {
+        let date = best.day.start.formatted(
+          dateStyle(calendar: detail.calendar).month(.abbreviated).day())
+        LabeledContent {
+          Text("\(date) · \(best.steps, format: .number) steps")
+            .monospacedDigit()
+        } label: {
+          Text("Most steps in a day")
+        }
+        .font(.subheadline)
+        .accessibilityIdentifier("shelf.monthDetail.bestDay")
+      }
     }
+  }
+
+  /// Displays a signed whole percent, using unsigned zero for changes that round to zero.
+  static func comparisonPercent(_ change: Double, locale: Locale) -> String {
+    let roundedPercent = (change * 100).rounded()
+    let displayedChange = roundedPercent == 0 ? 0 : roundedPercent / 100
+    return displayedChange.formatted(
+      .percent.precision(.fractionLength(0)).sign(strategy: .always(includingZero: false))
+        .locale(locale))
+  }
+
+  /// Formats a shelf date in the Gregorian storage calendar and the user's locale.
+  private func dateStyle(calendar: Calendar) -> Date.FormatStyle {
+    Date.FormatStyle(
+      locale: calendar.locale ?? .current,
+      calendar: calendar.stepMossaicGregorian,
+      timeZone: calendar.timeZone
+    )
   }
 
   /// The month as a localized "Month Year" heading (e.g. "June 2026").

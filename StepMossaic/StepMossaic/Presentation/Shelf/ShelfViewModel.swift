@@ -37,6 +37,7 @@ final class ShelfViewModel {
   private let stepLogStore: any StepLogStore
   private let coordinator: StepSyncCoordinator
   private let calendar: Calendar
+  private let now: @MainActor () -> Date
   private let levelScale: StepLevelScale
 
   init(
@@ -44,12 +45,14 @@ final class ShelfViewModel {
     stepLogStore: any StepLogStore,
     coordinator: StepSyncCoordinator,
     calendar: Calendar,
+    now: @escaping @MainActor () -> Date,
     levelScale: StepLevelScale = StepLevelScale()
   ) {
     self.marimoStore = marimoStore
     self.stepLogStore = stepLogStore
     self.coordinator = coordinator
     self.calendar = calendar
+    self.now = now
     self.levelScale = levelScale
   }
 
@@ -98,23 +101,33 @@ final class ShelfViewModel {
     }
   }
 
-  /// Builds the heatmap detail for a tapped month, drawn alongside its frozen
-  /// marimo in the detail sheet.
+  /// Builds statistics and a heatmap for the selected month's frozen marimo.
   ///
-  /// Computed on demand for the one selected month (cheap, one month of logs) from
-  /// the same cache and coverage the Home heatmap reads, so the day shading,
-  /// total, and average match. Returns `nil` on a read failure, so the sheet falls
-  /// back to showing the marimo alone rather than surfacing an error.
+  /// Reads the same cache and coverage as the Home heatmap. If the selected month's
+  /// data cannot be read, returns `nil` so the sheet can still show the marimo.
+  /// If only the preceding month's logs cannot be read, omits the comparison.
   func monthDetail(for yearMonth: YearMonth) -> MonthDetail? {
     do {
+      let today = Day(containing: now(), calendar: calendar)
       let coverage = try coordinator.coverage()
       let interval = yearMonth.interval(calendar: calendar)
       let logs = try stepLogStore.logs(in: interval)
       let stepsByDay = Dictionary(uniqueKeysWithValues: logs.map { ($0.day, $0.steps) })
+      let previousInterval = yearMonth.previous().interval(calendar: calendar)
+      let previousLogs = (try? stepLogStore.logs(in: previousInterval)) ?? []
+      let summary = MonthlyStepSummaryCalculator.summary(
+        for: yearMonth,
+        stepsByDay: stepsByDay,
+        previousStepsByDay: Dictionary(
+          uniqueKeysWithValues: previousLogs.map { ($0.day, $0.steps) }),
+        coverage: coverage,
+        today: today,
+        calendar: calendar
+      )
       let heatmap = StepHeatmapGenerator.heatmap(
         for: interval,
         stepsByDay: stepsByDay,
-        coverage: coverage,
+        coverage: coverage.clipped(through: today),
         calendar: calendar,
         levelScale: levelScale
       )
@@ -123,8 +136,8 @@ final class ShelfViewModel {
         orderedWeekdaySymbols: calendar.orderedVeryShortWeekdaySymbols,
         positiveLevelCount: levelScale.positiveLevelCount,
         referenceColumnCount: HeatmapLayout.weekCount(for: interval, calendar: calendar),
-        totalSteps: heatmap.totalSteps,
-        averageStepsPerAvailableDay: heatmap.averageStepsPerAvailableDay
+        summary: summary,
+        calendar: calendar
       )
     } catch {
       return nil
@@ -132,13 +145,13 @@ final class ShelfViewModel {
   }
 }
 
-/// The heatmap figures and layout for a single month, ready for the detail sheet
-/// to render through `HeatmapGrid` without recomputing aggregation or layout.
+/// Statistics, calendar, and heatmap layout needed to render a single month.
 struct MonthDetail {
   let weeks: [HeatmapWeek]
   let orderedWeekdaySymbols: [String]
   let positiveLevelCount: Int
   let referenceColumnCount: Int
-  let totalSteps: Int
-  let averageStepsPerAvailableDay: Double
+  let summary: MonthlyStepSummary
+  /// Supplies weekday names and localized dates in the same context as the heatmap.
+  let calendar: Calendar
 }

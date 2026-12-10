@@ -23,6 +23,10 @@ struct HeatmapGrid: View {
   /// fits, so the month detail turns this off to lay the grid out inline and center
   /// it, instead of clinging to the trailing edge.
   var scrolls = true
+  /// Cell edge for an offscreen render with `scrolls: false`, where width measurement does not run.
+  var fixedCellSize: CGFloat?
+  /// Whether the grid needs month labels above the weeks.
+  var showsMonthLabels = true
 
   /// The day whose detail popover is open, if any.
   @State private var selection: DaySelection?
@@ -44,6 +48,7 @@ struct HeatmapGrid: View {
   /// Cell edge sized so the reference span exactly fills the available width:
   /// shorter ranges leave a margin, longer ones scroll horizontally.
   private var cellSize: CGFloat {
+    if let fixedCellSize { return fixedCellSize }
     let columns = max(referenceColumnCount, 1)
     guard availableWidth > 0 else { return 22 }
     let scrollWidth = availableWidth - weekdayAxisWidth - cellSpacing
@@ -54,10 +59,12 @@ struct HeatmapGrid: View {
   var body: some View {
     calendarGrid
       .background {
-        GeometryReader { proxy in
-          Color.clear
-            .onAppear { availableWidth = proxy.size.width }
-            .onChange(of: proxy.size.width) { _, newValue in availableWidth = newValue }
+        if fixedCellSize == nil {
+          GeometryReader { proxy in
+            Color.clear
+              .onAppear { availableWidth = proxy.size.width }
+              .onChange(of: proxy.size.width) { _, newValue in availableWidth = newValue }
+          }
         }
       }
   }
@@ -92,7 +99,9 @@ struct HeatmapGrid: View {
   /// Left axis labelling alternating weekday rows, aligned past the month-label row.
   private var weekdayAxis: some View {
     VStack(spacing: cellSpacing) {
-      Color.clear.frame(width: weekdayAxisWidth, height: monthLabelHeight)
+      if showsMonthLabels {
+        Color.clear.frame(width: weekdayAxisWidth, height: monthLabelHeight)
+      }
       ForEach(Array(orderedWeekdaySymbols.enumerated()), id: \.offset) { row, symbol in
         // Label every other row to stay legible at this cell size.
         Text(row.isMultiple(of: 2) ? "" : symbol)
@@ -105,10 +114,12 @@ struct HeatmapGrid: View {
 
   private func weekColumn(_ week: HeatmapWeek) -> some View {
     VStack(spacing: cellSpacing) {
-      Text(week.monthLabel ?? "")
-        .font(.system(size: 9))
-        .foregroundStyle(.secondary)
-        .frame(width: cellSize, height: monthLabelHeight, alignment: .leading)
+      if showsMonthLabels {
+        Text(week.monthLabel ?? "")
+          .font(.system(size: 9))
+          .foregroundStyle(.secondary)
+          .frame(width: cellSize, height: monthLabelHeight, alignment: .leading)
+      }
       ForEach(week.slots) { slot in
         slotView(slot)
       }

@@ -69,6 +69,28 @@ final class ShelfUITests: XCTestCase {
   }
 
   @MainActor
+  func testWithData_opensSystemShareSheetForFrozenMarimo() throws {
+    // Arrange
+    let app = XCUIApplication()
+    app.launch(scenario: .withData)
+    app.tabBars.buttons["Shelf"].tap()
+    let monthTile = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier BEGINSWITH %@", "shelf.month.")
+    )
+    .firstMatch
+    XCTAssertTrue(monthTile.waitForExistence(timeout: 10))
+    monthTile.tap()
+    let shareButton = app.buttons["shelf.monthDetail.share"]
+    XCTAssertTrue(shareButton.waitForExistence(timeout: 5))
+
+    // Act
+    shareButton.tap()
+
+    // Assert
+    XCTAssertTrue(app.otherElements["ActivityListView"].waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   func testWithData_showsMonthlyStatsAndOmitsComparisonForFirstMonth() throws {
     // Arrange
     let app = XCUIApplication()

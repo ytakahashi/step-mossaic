@@ -8,6 +8,8 @@ import SwiftUI
 /// only ever renders one at a time, while the shelf grid stays on cheap
 /// thumbnails. The heatmap reuses `HeatmapGrid`, so the day shading matches Home.
 struct MonthDetailSheet: View {
+  @Environment(\.locale) private var locale
+
   let marimo: FrozenMarimo
   /// The month's heatmap detail, or `nil` if it could not be built — the sheet then
   /// shows the marimo alone rather than an error.
@@ -45,6 +47,16 @@ struct MonthDetailSheet: View {
       }
       .navigationTitle(monthTitle)
       .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .topBarTrailing) {
+          let image = MarimoShareImage(
+            marimo: marimo, detail: detail, monthTitle: monthTitle, locale: locale)
+          ShareLink(item: image, preview: SharePreview(image.monthTitle, image: image.thumbnail)) {
+            Label("Share Marimo", systemImage: "square.and.arrow.up")
+          }
+          .accessibilityIdentifier("shelf.monthDetail.share")
+        }
+      }
     }
     .presentationDetents([.medium, .large])
     .presentationDragIndicator(.visible)

@@ -146,7 +146,7 @@ final class ShelfViewModel {
 }
 
 /// Statistics, calendar, and heatmap layout needed to render a single month.
-struct MonthDetail {
+struct MonthDetail: Sendable {
   let weeks: [HeatmapWeek]
   let orderedWeekdaySymbols: [String]
   let positiveLevelCount: Int

@@ -101,6 +101,7 @@ Do not annotate every assertion; obvious checks stay uncommented.
 ### Layout: mirror the source tree
 
 Each test target mirrors the folder structure of the code it covers for
-both the domain package (`StepMossaicDomain`) and the app (`StepMossaic`).
+the domain package (`StepMossaicDomain`), the heatmap package
+(`StepMossaicHeatmap`), and the app (`StepMossaic`).
 
 Shared fixtures can be in a `Support` folder under the target.

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StepMossaicDomain
+import StepMossaicHeatmap
 
 /// Selectable span the heatmap displays, anchored at today.
 enum HeatmapRange: CaseIterable, Identifiable, Sendable {
@@ -114,9 +115,9 @@ final class HeatmapViewModel {
 
   /// The ready heatmap laid out into weekday-aligned week rows for drawing;
   /// empty until ready.
-  var weeks: [HeatmapWeek] {
+  var weeks: [HeatmapWeek<StepHeatmapCell>] {
     guard let heatmap else { return [] }
-    return HeatmapLayout.weeks(for: heatmap.cells, calendar: calendar)
+    return HeatmapLayout.weeks(for: heatmap.cells, day: \.day, calendar: calendar)
   }
 
   /// Week-column count of the 3-month range, used by the view as the reference

@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Maps a marimo's `colorLevel` to its moss-green fills.
 ///
-/// Kept beside `StepLevel+Color` as the marimo counterpart: the domain produces a
-/// numeric condition score (averaged as-of level over the month) and the palette
-/// owns how that reads as color, so the renderer never hard-codes greens.
+/// The marimo counterpart of the heatmap fills in `StepMossaicHeatmap`: the domain
+/// produces a numeric condition score (averaged as-of level over the month) and the
+/// palette owns how that reads as color, so the renderer never hard-codes greens.
 ///
 /// Deliberately matte: even the lit side stays a bright green, not a white sheen,
 /// so the body reads as moss rather than a glossy sphere. A higher `colorLevel`

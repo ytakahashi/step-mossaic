@@ -1,6 +1,7 @@
 import Foundation
 import ImageIO
 import StepMossaicDomain
+import StepMossaicHeatmap
 import Testing
 import UniformTypeIdentifiers
 
@@ -69,7 +70,7 @@ private func sampleDetail(for month: YearMonth) -> MonthDetail {
     for: interval, stepsByDay: steps, coverage: coverage, calendar: testCalendar,
     levelScale: levelScale)
   return MonthDetail(
-    weeks: HeatmapLayout.weeks(for: heatmap.cells, calendar: testCalendar),
+    weeks: HeatmapLayout.weeks(for: heatmap.cells, day: \.day, calendar: testCalendar),
     orderedWeekdaySymbols: testCalendar.orderedVeryShortWeekdaySymbols,
     positiveLevelCount: levelScale.positiveLevelCount,
     referenceColumnCount: HeatmapLayout.weekCount(for: interval, calendar: testCalendar),

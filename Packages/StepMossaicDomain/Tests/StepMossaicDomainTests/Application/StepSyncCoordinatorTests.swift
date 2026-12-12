@@ -341,6 +341,102 @@ func growingMarimoPinsClockAcrossMonthBoundary() throws {
   #expect(parameters.totalSteps == 15_999)
 }
 
+// MARK: - Glance snapshot
+
+@MainActor
+@Test("The glance snapshot carries the same marimo as the growing marimo")
+func glanceSnapshotMatchesGrowingMarimo() throws {
+  // Arrange: a full May of varied steps gives June enough history to be ranked, so
+  // the color would differ if May's logs reached the marimo generator.
+  let may = YearMonth(year: 2026, month: 5).interval(calendar: calendar).days(calendar: calendar)
+  let june = (1...15).map { DailySteps(day: makeDay(2026, 6, $0), steps: 9_000 + $0 * 100) }
+  let logs = may.enumerated().map { DailySteps(day: $1, steps: 2_000 + $0 * 100) } + june
+  let store = FakeStepLogStore(
+    seedLogs: logs, anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 15)))
+  let coordinator = makeCoordinator(
+    source: FakeStepSource(), store: store, today: makeDate(2026, 6, 15))
+
+  // Act
+  let snapshot = try #require(try coordinator.glanceSnapshot())
+
+  // Assert
+  let growing = try #require(try coordinator.growingMarimo())
+  #expect(snapshot.marimo == growing)
+  #expect(snapshot.todaySteps == 10_500)
+  // Guards the fixture: the longer history must actually change the color.
+  let withMay = MarimoGenerator.parameters(
+    for: YearMonth(year: 2026, month: 6), daily: logs, coverage: try coordinator.coverage(),
+    today: makeDay(2026, 6, 15), calendar: calendar, config: MarimoGenerationConfig())
+  #expect(withMay?.colorLevel != growing.colorLevel)
+}
+
+@MainActor
+@Test("The glance snapshot pins its day, month, and update time to one clock read")
+func glanceSnapshotPinsClockAcrossMonthBoundary() throws {
+  // Arrange: the clock crosses into July right after the first read.
+  let beforeMidnight = instant(2026, 6, 30, 23, 59)
+  let clock = TickingClock([beforeMidnight, instant(2026, 7, 1, 0, 0)])
+  let store = FakeStepLogStore(
+    seedLogs: [
+      DailySteps(day: makeDay(2026, 6, 30), steps: 9_999),
+      DailySteps(day: makeDay(2026, 7, 1), steps: 7_777),
+    ],
+    anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 7, 1))
+  )
+  let coordinator = StepSyncCoordinator(
+    source: FakeStepSource(), stepLogStore: store, marimoStore: FakeMarimoStore(),
+    calendar: calendar, now: clock.now)
+
+  // Act
+  let snapshot = try #require(try coordinator.glanceSnapshot())
+
+  // Assert
+  #expect(clock.reads == 1)
+  #expect(snapshot.updatedAt == beforeMidnight)
+  #expect(snapshot.day == makeDay(2026, 6, 30))
+  #expect(snapshot.month == YearMonth(year: 2026, month: 6))
+  #expect(snapshot.todaySteps == 9_999)
+  #expect(snapshot.marimo?.totalSteps == 9_999)
+}
+
+@MainActor
+@Test("The glance snapshot is nil when no step data has ever existed")
+func glanceSnapshotNilWithoutData() throws {
+  // Arrange
+  let clock = TickingClock([makeDate(2026, 6, 15)])
+  let coordinator = StepSyncCoordinator(
+    source: FakeStepSource(), stepLogStore: FakeStepLogStore(), marimoStore: FakeMarimoStore(),
+    calendar: calendar, now: clock.now)
+
+  // Act
+  let snapshot = try coordinator.glanceSnapshot()
+
+  // Assert
+  #expect(snapshot == nil)
+  // Without an anchor, coverage falls back to today; that must reuse the pinned instant.
+  #expect(clock.reads == 1)
+}
+
+@MainActor
+@Test("Glance levels rank on the heatmap scale, not the marimo's")
+func glanceSnapshotUsesHeatmapLevelScale() throws {
+  // Arrange: eight distinct days fill every level of either scale.
+  let logs = (1...8).map { DailySteps(day: makeDay(2026, 6, $0), steps: $0 * 1_000) }
+  let store = FakeStepLogStore(
+    seedLogs: logs, anchor: SyncAnchor(lastSyncedDate: makeDate(2026, 6, 8)))
+  let coordinator = StepSyncCoordinator(
+    source: FakeStepSource(), stepLogStore: store, marimoStore: FakeMarimoStore(),
+    calendar: calendar, now: { makeDate(2026, 6, 8) },
+    marimoConfig: MarimoGenerationConfig(levelScale: StepLevelScale(positiveLevelCount: 2)),
+    heatmapLevelScale: StepLevelScale(positiveLevelCount: 6))
+
+  // Act
+  let snapshot = try #require(try coordinator.glanceSnapshot())
+
+  // Assert
+  #expect(snapshot.recentDays.compactMap(\.level).max() == StepLevel(rawValue: 6))
+}
+
 // MARK: - Frozen marimos
 
 @MainActor

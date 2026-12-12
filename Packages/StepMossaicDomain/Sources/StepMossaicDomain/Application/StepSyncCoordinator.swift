@@ -41,6 +41,10 @@ public final class StepSyncCoordinator {
   /// Tunables for marimo generation, injected like the calendar so the same
   /// instance drives both the heatmap's coverage and the growing marimo.
   private let marimoConfig: MarimoGenerationConfig
+  /// Scale for the glance snapshot's levels. Separate from `marimoConfig`, whose
+  /// scale tunes the marimo's color; pass the scale Home's heatmap uses so the
+  /// two show the same levels.
+  private let heatmapLevelScale: StepLevelScale
   /// Decides when a past month's marimo locks, injected so the grace window is a
   /// composition-root tuning value rather than a constant buried here.
   private let freezePolicy: MarimoFreezePolicy
@@ -53,6 +57,7 @@ public final class StepSyncCoordinator {
     now: @escaping @MainActor () -> Date,
     chunkSizeInDays: Int = 365,
     marimoConfig: MarimoGenerationConfig = MarimoGenerationConfig(),
+    heatmapLevelScale: StepLevelScale = StepLevelScale(),
     freezePolicy: MarimoFreezePolicy = MarimoFreezePolicy(gracePeriodDays: 5)
   ) {
     precondition(chunkSizeInDays >= 1, "StepSyncCoordinator chunkSizeInDays must be >= 1")
@@ -63,6 +68,7 @@ public final class StepSyncCoordinator {
     self.now = now
     self.chunkSizeInDays = chunkSizeInDays
     self.marimoConfig = marimoConfig
+    self.heatmapLevelScale = heatmapLevelScale
     self.freezePolicy = freezePolicy
   }
 
@@ -129,6 +135,12 @@ public final class StepSyncCoordinator {
   /// - `lastSyncedDay` is how far sync has reached (the anchor), falling back to
   ///   today before the first sync so an empty interval is still valid.
   public func coverage() throws -> StepDataCoverage {
+    try coverage(today: today)
+  }
+
+  /// Takes the caller's `today` so a render that pinned its instant does not read
+  /// the clock a second time for the fallback.
+  private func coverage(today: Day) throws -> StepDataCoverage {
     guard let anchor = try stepLogStore.anchorState() else {
       return StepDataCoverage(firstAvailableDay: nil, lastSyncedDay: today)
     }
@@ -152,16 +164,51 @@ public final class StepSyncCoordinator {
     // Pin the render instant once so the selected month and "today" cannot split
     // across local midnight while this read-only render is being assembled.
     let renderDate = now()
-    let renderDay = Day(containing: renderDate, calendar: calendar)
+    let coverage = try coverage(today: Day(containing: renderDate, calendar: calendar))
+    return try growingMarimo(at: renderDate, coverage: coverage)
+  }
+
+  /// The data shown outside the app, computed on demand from the cached logs — no
+  /// live source query and no persistence.
+  ///
+  /// - Returns `nil` when no step data exists at all.
+  /// - The marimo equals `growingMarimo()` at the same instant.
+  /// - Levels use the range Home opens on, whatever range Home currently shows.
+  public func glanceSnapshot() throws -> GlanceSnapshot? {
+    // Pin the instant so the day, month, and update time cannot split across
+    // local midnight.
+    let renderDate = now()
+    let today = Day(containing: renderDate, calendar: calendar)
+    let coverage = try coverage(today: today)
+    guard coverage.firstAvailableDay != nil else { return nil }
+
+    let interval = GlanceSnapshotBuilder.requiredInterval(endingAt: today, calendar: calendar)
+    let logs = try stepLogStore.logs(in: interval)
+
+    return GlanceSnapshotBuilder.snapshot(
+      at: renderDate,
+      stepsByDay: Dictionary(logs.map { ($0.day, $0.steps) }, uniquingKeysWith: { $1 }),
+      marimo: try growingMarimo(at: renderDate, coverage: coverage),
+      coverage: coverage,
+      calendar: calendar,
+      levelScale: heatmapLevelScale
+    )
+  }
+
+  private func growingMarimo(
+    at renderDate: Date,
+    coverage: StepDataCoverage
+  ) throws -> MarimoParameters? {
     let month = YearMonth(date: renderDate, calendar: calendar)
-    let coverage = try coverage()
+    // Read only this month: the generator ranks each day against the earlier days
+    // it is given, so passing a longer history would change the color.
     let logs = try stepLogStore.logs(in: month.interval(calendar: calendar))
 
     return MarimoGenerator.parameters(
       for: month,
       daily: logs,
       coverage: coverage,
-      today: renderDay,
+      today: Day(containing: renderDate, calendar: calendar),
       calendar: calendar,
       config: marimoConfig
     )
@@ -185,7 +232,7 @@ public final class StepSyncCoordinator {
     // Pin the instant so the month boundary and lock decisions share one "now".
     let renderDate = now()
     let today = Day(containing: renderDate, calendar: calendar)
-    let coverage = try coverage()
+    let coverage = try coverage(today: today)
     guard let firstAvailableDay = coverage.firstAvailableDay else { return }
 
     let firstMonth = YearMonth(date: firstAvailableDay.start, calendar: calendar)

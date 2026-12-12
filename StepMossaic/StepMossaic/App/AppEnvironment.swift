@@ -22,6 +22,9 @@ final class AppEnvironment {
   private let coordinator: StepSyncCoordinator
   private let calendar: Calendar
   private let now: @MainActor () -> Date
+  /// The one scale every heatmap ranks with, shared with the coordinator so the
+  /// levels it publishes outside the app match the ones Home draws.
+  private let heatmapLevelScale: StepLevelScale
 
   /// The single cache-sync owner, shared across every cache-backed section so the
   /// app drives one sync rather than one per view model.
@@ -44,6 +47,7 @@ final class AppEnvironment {
     // a generator default — this is the seam a future Settings screen feeds a
     // persisted `sizeReferenceMonthlySteps` (the monthly-steps reference) into.
     let marimoConfig = MarimoGenerationConfig()
+    let heatmapLevelScale = StepLevelScale()
     let coordinator = StepSyncCoordinator(
       source: source,
       stepLogStore: stepLogStore,
@@ -51,6 +55,7 @@ final class AppEnvironment {
       calendar: calendar,
       now: now,
       marimoConfig: marimoConfig,
+      heatmapLevelScale: heatmapLevelScale,
       freezePolicy: MarimoFreezePolicy(gracePeriodDays: 5)
     )
 
@@ -60,6 +65,7 @@ final class AppEnvironment {
     self.coordinator = coordinator
     self.calendar = calendar
     self.now = now
+    self.heatmapLevelScale = heatmapLevelScale
     self.syncModel = StepSyncModel(coordinator: coordinator, reporter: DiagnosticsLogger.report)
   }
 
@@ -74,6 +80,7 @@ final class AppEnvironment {
       coordinator: coordinator,
       stepLogStore: stepLogStore,
       calendar: calendar,
+      levelScale: heatmapLevelScale,
       today: now
     )
   }
@@ -91,7 +98,8 @@ final class AppEnvironment {
       stepLogStore: stepLogStore,
       coordinator: coordinator,
       calendar: calendar,
-      now: now
+      now: now,
+      levelScale: heatmapLevelScale
     )
   }
 

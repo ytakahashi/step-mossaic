@@ -55,7 +55,7 @@ public enum HeatmapLayout {
 
     // Pad the first week so the first day sits under its weekday column, and the
     // last week so every row has a full seven slots.
-    let leading = weekdayOffset(day(first), calendar: calendar)
+    let leading = day(first).weekdayOffset(calendar: calendar)
     var slots: [HeatmapSlot<Element>] = (0..<leading).map { .padding($0) }
     slots += elements.map { .day(day($0), $0) }
     let remainder = slots.count % 7
@@ -85,16 +85,11 @@ public enum HeatmapLayout {
     }
   }
 
-  /// Column index (0-based from `firstWeekday`) a day occupies within its week.
-  static func weekdayOffset(_ day: Day, calendar: Calendar) -> Int {
-    (calendar.component(.weekday, from: day.start) - calendar.firstWeekday + 7) % 7
-  }
-
   /// Number of week columns a range occupies — its day span plus the weekday
   /// padding before the first day, rounded up to whole weeks. Lets the view size
   /// cells to a target span without building the cells.
   public static func weekCount(for interval: DayInterval, calendar: Calendar) -> Int {
-    let leading = weekdayOffset(interval.start, calendar: calendar)
+    let leading = interval.start.weekdayOffset(calendar: calendar)
     let days = interval.days(calendar: calendar).count
     return Int((Double(leading + days) / 7.0).rounded(.up))
   }

@@ -2,42 +2,25 @@ import Foundation
 import StepMossaicDomain
 import Testing
 
-@testable import StepMossaic
+@testable import StepMossaicHeatmap
 
-/// UTC calendar with Sunday as the first weekday and a fixed English locale, so
-/// weekday offsets and month-symbol labels are deterministic across machines.
-private let sundayFirstCalendar: Calendar = {
-  var calendar = Calendar(identifier: .gregorian)
-  calendar.timeZone = TimeZone(identifier: "UTC")!
-  calendar.firstWeekday = 1
-  calendar.locale = Locale(identifier: "en_US_POSIX")
-  return calendar
-}()
-
-private func cell(_ year: Int, _ month: Int, _ day: Int) -> StepHeatmapCell {
-  StepHeatmapCell(day: makeDay(year, month, day), state: .available(steps: 0, level: .empty))
+private func dayStart(_ slot: HeatmapSlot<Day>?) -> Date? {
+  guard case .day(let day, _) = slot else { return nil }
+  return day.start
 }
 
-@MainActor
-private func dayStart(_ slot: HeatmapSlot?) -> Date? {
-  guard case .day(let cell) = slot else { return nil }
-  return cell.day.start
-}
-
-@MainActor
-private func isPadding(_ slot: HeatmapSlot?) -> Bool {
+private func isPadding(_ slot: HeatmapSlot<Day>?) -> Bool {
   guard case .padding = slot else { return false }
   return true
 }
 
-@MainActor
 @Test("Pads the first week so each day lands on its weekday column")
 func layoutPadsFirstWeekByWeekday() {
   // Arrange: Jan 1 2026 is a Thursday — four padding slots before it (Sun..Wed).
-  let cells = (1...10).map { cell(2026, 1, $0) }
+  let days = (1...10).map { makeDay(2026, 1, $0) }
 
   // Act
-  let weeks = HeatmapLayout.weeks(for: cells, calendar: sundayFirstCalendar)
+  let weeks = HeatmapLayout.weeks(for: days, day: \.self, calendar: TestCalendar.sundayFirstUTC)
 
   // Assert
   #expect(weeks.count == 2)
@@ -48,11 +31,11 @@ func layoutPadsFirstWeekByWeekday() {
   #expect(dayStart(weeks[1].slots[0]) == makeDay(2026, 1, 4).start)
 }
 
-@MainActor
 @Test("Pads the final partial week to a full seven slots")
 func layoutPadsTrailingWeek() {
   // Arrange: a single day produces one week padded out to seven slots.
-  let weeks = HeatmapLayout.weeks(for: [cell(2026, 1, 4)], calendar: sundayFirstCalendar)
+  let weeks = HeatmapLayout.weeks(
+    for: [makeDay(2026, 1, 4)], day: \.self, calendar: TestCalendar.sundayFirstUTC)
 
   // Assert: Jan 4 (Sunday) first, the remaining six columns padded.
   #expect(weeks.count == 1)
@@ -61,14 +44,13 @@ func layoutPadsTrailingWeek() {
   #expect((1...6).allSatisfy { isPadding(weeks[0].slots[$0]) })
 }
 
-@MainActor
 @Test("Labels a week only when its month changes")
 func layoutLabelsMonthBoundaries() {
   // Arrange: span late January into February so the month label moves once.
-  let cells = (25...31).map { cell(2026, 1, $0) } + (1...7).map { cell(2026, 2, $0) }
+  let days = (25...31).map { makeDay(2026, 1, $0) } + (1...7).map { makeDay(2026, 2, $0) }
 
   // Act
-  let weeks = HeatmapLayout.weeks(for: cells, calendar: sundayFirstCalendar)
+  let weeks = HeatmapLayout.weeks(for: days, day: \.self, calendar: TestCalendar.sundayFirstUTC)
 
   // Assert: the first week is labelled Jan; February's label appears on the first
   // week whose leading day is in February, and intervening weeks stay unlabelled.
@@ -77,9 +59,33 @@ func layoutLabelsMonthBoundaries() {
   #expect(weeks.filter { $0.monthLabel != nil }.count == 2)
 }
 
-@MainActor
 @Test("No cells produces no weeks")
 func layoutEmptyForNoCells() {
   // Act & Assert
-  #expect(HeatmapLayout.weeks(for: [], calendar: sundayFirstCalendar).isEmpty)
+  #expect(
+    HeatmapLayout.weeks(for: [Day](), day: \.self, calendar: TestCalendar.sundayFirstUTC).isEmpty)
+}
+
+@Test("Keeps each caller-defined element in the slot of its own day")
+func layoutCarriesElements() {
+  // Arrange: an element with a level but no step count, unlike `StepHeatmapCell`.
+  struct LeveledDay: Equatable {
+    let day: Day
+    let level: StepLevel?
+  }
+  let elements = [
+    LeveledDay(day: makeDay(2026, 1, 4), level: StepLevel(rawValue: 3)),
+    LeveledDay(day: makeDay(2026, 1, 5), level: nil),
+  ]
+
+  // Act
+  let weeks = HeatmapLayout.weeks(
+    for: elements, day: \.day, calendar: TestCalendar.sundayFirstUTC)
+
+  // Assert
+  let placed = weeks[0].slots.prefix(2).map { slot -> LeveledDay? in
+    guard case .day(let day, let element) = slot, day == element.day else { return nil }
+    return element
+  }
+  #expect(placed == elements)
 }

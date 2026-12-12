@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import StepMossaicDomain
+import StepMossaicHeatmap
 
 /// Drives the shelf: the frozen monthly marimos, newest month first.
 ///
@@ -132,7 +133,7 @@ final class ShelfViewModel {
         levelScale: levelScale
       )
       return MonthDetail(
-        weeks: HeatmapLayout.weeks(for: heatmap.cells, calendar: calendar),
+        weeks: HeatmapLayout.weeks(for: heatmap.cells, day: \.day, calendar: calendar),
         orderedWeekdaySymbols: calendar.orderedVeryShortWeekdaySymbols,
         positiveLevelCount: levelScale.positiveLevelCount,
         referenceColumnCount: HeatmapLayout.weekCount(for: interval, calendar: calendar),
@@ -147,7 +148,7 @@ final class ShelfViewModel {
 
 /// Statistics, calendar, and heatmap layout needed to render a single month.
 struct MonthDetail: Sendable {
-  let weeks: [HeatmapWeek]
+  let weeks: [HeatmapWeek<StepHeatmapCell>]
   let orderedWeekdaySymbols: [String]
   let positiveLevelCount: Int
   let referenceColumnCount: Int

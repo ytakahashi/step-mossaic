@@ -1,4 +1,5 @@
 import StepMossaicDomain
+import StepMossaicHeatmap
 import SwiftUI
 
 /// The Home screen while Health access is still unresolved.
@@ -80,7 +81,7 @@ struct HealthAccessRequestView: View {
       }
 
       HeatmapGrid(
-        weeks: HeatmapLayout.weeks(for: heatmap.cells, calendar: calendar),
+        weeks: HeatmapLayout.weeks(for: heatmap.cells, day: \.day, calendar: calendar),
         orderedWeekdaySymbols: calendar.orderedVeryShortWeekdaySymbols,
         positiveLevelCount: StepLevelScale().positiveLevelCount,
         referenceColumnCount: HeatmapLayout.weekCount(for: heatmap.interval, calendar: calendar)

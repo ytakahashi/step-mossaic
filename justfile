@@ -8,7 +8,8 @@ format:
       StepMossaic/StepMossaic \
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
-      Packages/StepMossaicDomain
+      Packages/StepMossaicDomain \
+      Packages/StepMossaicHeatmap
 
 # Lint all Swift files to check formatting rules
 lint:
@@ -16,11 +17,16 @@ lint:
       StepMossaic/StepMossaic \
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
-      Packages/StepMossaicDomain
+      Packages/StepMossaicDomain \
+      Packages/StepMossaicHeatmap
 
 # Run the pure domain package tests
 test-domain:
     swift test --package-path Packages/StepMossaicDomain
+
+# Run the heatmap package tests
+test-heatmap:
+    swift test --package-path Packages/StepMossaicHeatmap
 
 # Run app unit tests on a simulator (defaults to iPhone 17)
 # Usage:

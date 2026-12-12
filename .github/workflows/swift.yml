@@ -39,7 +39,8 @@ jobs:
             StepMossaic/StepMossaic \
             StepMossaic/StepMossaicTests \
             StepMossaic/StepMossaicUITests \
-            Packages/StepMossaicDomain
+            Packages/StepMossaicDomain \
+            Packages/StepMossaicHeatmap
 
       - name: Release build
         run: |
@@ -60,6 +61,9 @@ jobs:
 
       - name: Run domain tests
         run: swift test --package-path Packages/StepMossaicDomain
+
+      - name: Run heatmap package tests
+        run: swift test --package-path Packages/StepMossaicHeatmap
 
       - name: Select simulator
         run: |

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		E752239B2FEC7A1E0040194E /* StepMossaicDomain in Frameworks */ = {isa = PBXBuildFile; productRef = E752239A2FEC7A1E0040194E /* StepMossaicDomain */; };
+		E7AEA50F30CDFDAE0075414B /* StepMossaicHeatmap in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -58,6 +59,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E752239B2FEC7A1E0040194E /* StepMossaicDomain in Frameworks */,
+				E7AEA50F30CDFDAE0075414B /* StepMossaicHeatmap in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,6 +87,7 @@
 				E752236E2FEC78CF0040194E /* StepMossaic */,
 				E752237E2FEC78D10040194E /* StepMossaicTests */,
 				E75223882FEC78D10040194E /* StepMossaicUITests */,
+				E7AEA5B930CDFF690075414B /* Frameworks */,
 				E752236D2FEC78CF0040194E /* Products */,
 			);
 			sourceTree = "<group>";
@@ -97,6 +100,13 @@
 				E75223852FEC78D10040194E /* StepMossaicUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E7AEA5B930CDFF690075414B /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -120,6 +130,7 @@
 			name = StepMossaic;
 			packageProductDependencies = (
 				E752239A2FEC7A1E0040194E /* StepMossaicDomain */,
+				E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */,
 			);
 			productName = StepMossaic;
 			productReference = E752236C2FEC78CF0040194E /* StepMossaic.app */;
@@ -205,6 +216,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				E75223992FEC7A1E0040194E /* XCLocalSwiftPackageReference "../Packages/StepMossaicDomain" */,
+				E7AEA50D30CDFDAE0075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicHeatmap" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E752236D2FEC78CF0040194E /* Products */;
@@ -617,12 +629,20 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/StepMossaicDomain;
 		};
+		E7AEA50D30CDFDAE0075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicHeatmap" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/StepMossaicHeatmap;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		E752239A2FEC7A1E0040194E /* StepMossaicDomain */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = StepMossaicDomain;
+		};
+		E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StepMossaicHeatmap;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

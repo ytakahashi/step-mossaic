@@ -1,4 +1,5 @@
 import StepMossaicDomain
+import StepMossaicHeatmap
 import SwiftUI
 
 /// The weekday-aligned heatmap grid, with tap-to-inspect day detail — and nothing
@@ -9,7 +10,7 @@ import SwiftUI
 /// other's chrome. The owner supplies the weeks, the weekday axis labels, the
 /// palette's positive-level count, and the reference column span the cells size to.
 struct HeatmapGrid: View {
-  let weeks: [HeatmapWeek]
+  let weeks: [HeatmapWeek<StepHeatmapCell>]
   /// Single-letter weekday labels, ordered from the calendar's `firstWeekday`.
   let orderedWeekdaySymbols: [String]
   /// Positive levels a cell can rank into, so a level maps to a shade without the
@@ -112,7 +113,7 @@ struct HeatmapGrid: View {
     }
   }
 
-  private func weekColumn(_ week: HeatmapWeek) -> some View {
+  private func weekColumn(_ week: HeatmapWeek<StepHeatmapCell>) -> some View {
     VStack(spacing: cellSpacing) {
       if showsMonthLabels {
         Text(week.monthLabel ?? "")
@@ -127,11 +128,11 @@ struct HeatmapGrid: View {
   }
 
   @ViewBuilder
-  private func slotView(_ slot: HeatmapSlot) -> some View {
+  private func slotView(_ slot: HeatmapSlot<StepHeatmapCell>) -> some View {
     switch slot {
     case .padding:
       Color.clear.frame(width: cellSize, height: cellSize)
-    case .day(let cell):
+    case .day(_, let cell):
       dayCell(cell)
     }
   }

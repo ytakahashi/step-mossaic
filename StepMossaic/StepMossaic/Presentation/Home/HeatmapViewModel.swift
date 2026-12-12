@@ -3,23 +3,7 @@ import Observation
 import StepMossaicDomain
 import StepMossaicHeatmap
 
-/// Selectable span the heatmap displays, anchored at today.
-enum HeatmapRange: CaseIterable, Identifiable, Sendable {
-  case month
-  case threeMonths
-  case year
-
-  var id: Self { self }
-
-  /// Calendar months the span reaches back from today.
-  private var monthsBack: Int {
-    switch self {
-    case .month: 1
-    case .threeMonths: 3
-    case .year: 12
-    }
-  }
-
+extension HeatmapRange {
   var shortTitle: String {
     switch self {
     case .month: "1M"
@@ -34,17 +18,6 @@ enum HeatmapRange: CaseIterable, Identifiable, Sendable {
     case .threeMonths: "Last 3 months"
     case .year: "Last year"
     }
-  }
-
-  /// The display interval ending today, reaching back `monthsBack` months.
-  ///
-  /// The start is shifted one day past the month boundary so the window length is
-  /// the span itself rather than the span plus the anchor day.
-  func interval(endingAt today: Day, calendar: Calendar) -> DayInterval {
-    let monthBoundary = calendar.date(byAdding: .month, value: -monthsBack, to: today.start)!
-    let start = Day(containing: monthBoundary, calendar: calendar).adding(
-      days: 1, calendar: calendar)
-    return DayInterval(start: start, end: today)
   }
 }
 

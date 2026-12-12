@@ -435,6 +435,7 @@ func glanceSnapshotUsesHeatmapLevelScale() throws {
 
   // Assert
   #expect(snapshot.recentDays.compactMap(\.level).max() == StepLevel(rawValue: 6))
+  #expect(snapshot.levelScale.positiveLevelCount == 6)
 }
 
 // MARK: - Frozen marimos

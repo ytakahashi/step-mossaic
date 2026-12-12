@@ -19,6 +19,9 @@ public struct GlanceSnapshot: Equatable, Sendable {
   /// Consecutive days in chronological order, from the start of a calendar week
   /// through `day`.
   public var recentDays: [GlanceDay]
+  /// The scale the levels in `recentDays` are ranked on, so they can be shaded
+  /// without assuming how many levels exist.
+  public var levelScale: StepLevelScale
 
   public init(
     updatedAt: Date,
@@ -26,7 +29,8 @@ public struct GlanceSnapshot: Equatable, Sendable {
     todaySteps: Int?,
     month: YearMonth,
     marimo: MarimoParameters?,
-    recentDays: [GlanceDay]
+    recentDays: [GlanceDay],
+    levelScale: StepLevelScale
   ) {
     self.updatedAt = updatedAt
     self.day = day
@@ -34,6 +38,7 @@ public struct GlanceSnapshot: Equatable, Sendable {
     self.month = month
     self.marimo = marimo
     self.recentDays = recentDays
+    self.levelScale = levelScale
   }
 }
 

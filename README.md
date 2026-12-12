@@ -19,6 +19,7 @@ StepMossaic/
 Packages/
   StepMossaicDomain/     Local Swift package for pure domain logic
   StepMossaicHeatmap/    Local Swift package for heatmap colors and weekday-aligned layout
+  StepMossaicGlance/     Local Swift package for the data shown outside the app
 ```
 
 ## Architecture
@@ -34,6 +35,9 @@ Presentation -> Domain <- Data
   the color of each level and the weekday-aligned placement of days. It depends on
   `StepMossaicDomain` and SwiftUI, never on the app. Deriving levels from steps
   stays in the domain.
+- `StepMossaicGlance` is a local Swift package that stores the data shown outside the
+  app and decides what to show from it over time. It depends on `StepMossaicDomain`
+  and Foundation only, so it runs in tests without WidgetKit.
 - App-side `Data` implements the Domain store protocols against SwiftData
   (`SwiftDataStepLogStore`, `SwiftDataMarimoStore`); these are main-actor isolated
   because they wrap a single, non-`Sendable` `ModelContext`. The HealthKit
@@ -53,6 +57,9 @@ Following commands are also configured using [justfile](./justfile) (`just`) and
   - Runs without an iOS simulator.
 - Heatmap package tests (`Packages/StepMossaicHeatmap/Tests`)
   - Heatmap colors and layout.
+  - Runs without an iOS simulator.
+- Glance package tests (`Packages/StepMossaicGlance/Tests`)
+  - File storage and timeline decisions.
   - Runs without an iOS simulator.
 - App unit tests (`StepMossaic/StepMossaicTests`)
   - App-side unit tests, including SwiftData stores with in-memory persistence.
@@ -81,6 +88,12 @@ Run the heatmap package tests:
 
 ```sh
 swift test --package-path Packages/StepMossaicHeatmap
+```
+
+Run the glance package tests:
+
+```sh
+swift test --package-path Packages/StepMossaicGlance
 ```
 
 Run app unit tests on a concrete simulator:
@@ -122,11 +135,11 @@ xcrun simctl list devices available
 Format Swift files:
 
 ```sh
-xcrun swift-format format --in-place --recursive --parallel StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap
+xcrun swift-format format --in-place --recursive --parallel StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
 ```
 
 Lint Swift files:
 
 ```sh
-xcrun swift-format lint --recursive --parallel --strict StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap
+xcrun swift-format lint --recursive --parallel --strict StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
 ```

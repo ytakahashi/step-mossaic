@@ -9,7 +9,8 @@ format:
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
       Packages/StepMossaicDomain \
-      Packages/StepMossaicHeatmap
+      Packages/StepMossaicHeatmap \
+      Packages/StepMossaicGlance
 
 # Lint all Swift files to check formatting rules
 lint:
@@ -18,7 +19,8 @@ lint:
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
       Packages/StepMossaicDomain \
-      Packages/StepMossaicHeatmap
+      Packages/StepMossaicHeatmap \
+      Packages/StepMossaicGlance
 
 # Run the pure domain package tests
 test-domain:
@@ -27,6 +29,10 @@ test-domain:
 # Run the heatmap package tests
 test-heatmap:
     swift test --package-path Packages/StepMossaicHeatmap
+
+# Run the glance package tests
+test-glance:
+    swift test --package-path Packages/StepMossaicGlance
 
 # Run app unit tests on a simulator (defaults to iPhone 17)
 # Usage:

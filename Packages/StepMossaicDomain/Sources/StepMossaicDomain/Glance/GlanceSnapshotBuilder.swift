@@ -4,6 +4,8 @@ import Foundation
 public enum GlanceSnapshotBuilder {
   /// Calendar weeks in `recentDays`, counting the current, possibly partial, one.
   private static let weekCount = 5
+  /// The most days `recentDays` can hold: every week complete.
+  public static let maximumRecentDayCount = weekCount * 7
 
   /// The days whose steps `snapshot` needs to rank levels for `today`.
   ///
@@ -50,7 +52,8 @@ public enum GlanceSnapshotBuilder {
       marimo: marimo,
       recentDays: heatmap.cells
         .filter { $0.day >= firstRecentDay }
-        .map { GlanceDay(day: $0.day, level: $0.state.level) }
+        .map { GlanceDay(day: $0.day, level: $0.state.level) },
+      levelScale: levelScale
     )
   }
 }

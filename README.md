@@ -16,6 +16,7 @@ StepMossaic/
     Presentation/        SwiftUI screens and shared UI components
   StepMossaicTests/
   StepMossaicUITests/
+  StepMossaicWidget/     Home Screen widget extension; shows what the app published
 
 Packages/
   StepMossaicDomain/     Local Swift package for pure domain logic
@@ -43,6 +44,9 @@ Presentation -> Domain <- Data
   (`SwiftDataStepLogStore`, `SwiftDataMarimoStore`); these are main-actor isolated
   because they wrap a single, non-`Sendable` `ModelContext`. The HealthKit
   `StepSource` implementation is not yet wired.
+- `StepMossaicWidget` only reads what the app stored through `StepMossaicGlance`. It
+  never queries HealthKit or draws a marimo, which would come close to the memory
+  limit of an extension.
 - App-side `Presentation` currently contains the initial `TabView` skeleton: Home, Shelf, and Settings.
 
 ## Verification
@@ -136,11 +140,11 @@ xcrun simctl list devices available
 Format Swift files:
 
 ```sh
-xcrun swift-format format --in-place --recursive --parallel StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
+xcrun swift-format format --in-place --recursive --parallel StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests StepMossaic/StepMossaicWidget Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
 ```
 
 Lint Swift files:
 
 ```sh
-xcrun swift-format lint --recursive --parallel --strict StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
+xcrun swift-format lint --recursive --parallel --strict StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests StepMossaic/StepMossaicWidget Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
 ```

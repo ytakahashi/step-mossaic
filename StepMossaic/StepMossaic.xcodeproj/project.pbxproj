@@ -10,6 +10,12 @@
 		E752239B2FEC7A1E0040194E /* StepMossaicDomain in Frameworks */ = {isa = PBXBuildFile; productRef = E752239A2FEC7A1E0040194E /* StepMossaicDomain */; };
 		E7AEA50F30CDFDAE0075414B /* StepMossaicHeatmap in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */; };
 		E7AEA72230CE1A110075414B /* StepMossaicGlance in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA72130CE1A110075414B /* StepMossaicGlance */; };
+		E7AEA8A330CE21450075414B /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E7AEA8A230CE21450075414B /* WidgetKit.framework */; };
+		E7AEA8A530CE21450075414B /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E7AEA8A430CE21450075414B /* SwiftUI.framework */; };
+		E7AEA8B030CE21460075414B /* StepMossaicWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E7AEA8A130CE21450075414B /* StepMossaicWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E7AEA98630CE226E0075414B /* StepMossaicDomain in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA98530CE226E0075414B /* StepMossaicDomain */; };
+		E7AEA98830CE22730075414B /* StepMossaicHeatmap in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA98730CE22730075414B /* StepMossaicHeatmap */; };
+		E7AEA98A30CE22770075414B /* StepMossaicGlance in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA98930CE22770075414B /* StepMossaicGlance */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,14 +33,49 @@
 			remoteGlobalIDString = E752236B2FEC78CF0040194E;
 			remoteInfo = StepMossaic;
 		};
+		E7AEA8AE30CE21460075414B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E75223642FEC78CF0040194E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E7AEA8A030CE21450075414B;
+			remoteInfo = StepMossaicWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E7AEA8B130CE21460075414B /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E7AEA8B030CE21460075414B /* StepMossaicWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		E752236C2FEC78CF0040194E /* StepMossaic.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StepMossaic.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E752237B2FEC78D10040194E /* StepMossaicTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StepMossaicTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E75223852FEC78D10040194E /* StepMossaicUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = StepMossaicUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		E75225902FEF73A90040194E /* StepMossaic.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = StepMossaic.xctestplan; sourceTree = "<group>"; };
+		E7AEA8A130CE21450075414B /* StepMossaicWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = StepMossaicWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E7AEA8A230CE21450075414B /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		E7AEA8A430CE21450075414B /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		E7AEA98B30CE22F00075414B /* StepMossaicWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StepMossaicWidgetExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E7AEA8B430CE21460075414B /* Exceptions for "StepMossaicWidget" folder in "StepMossaicWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E7AEA8A030CE21450075414B /* StepMossaicWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E752236E2FEC78CF0040194E /* StepMossaic */ = {
@@ -50,6 +91,14 @@
 		E75223882FEC78D10040194E /* StepMossaicUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = StepMossaicUITests;
+			sourceTree = "<group>";
+		};
+		E7AEA8A630CE21450075414B /* StepMossaicWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E7AEA8B430CE21460075414B /* Exceptions for "StepMossaicWidget" folder in "StepMossaicWidgetExtension" target */,
+			);
+			path = StepMossaicWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -79,16 +128,30 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E7AEA89E30CE21450075414B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E7AEA8A530CE21450075414B /* SwiftUI.framework in Frameworks */,
+				E7AEA98830CE22730075414B /* StepMossaicHeatmap in Frameworks */,
+				E7AEA8A330CE21450075414B /* WidgetKit.framework in Frameworks */,
+				E7AEA98A30CE22770075414B /* StepMossaicGlance in Frameworks */,
+				E7AEA98630CE226E0075414B /* StepMossaicDomain in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		E75223632FEC78CF0040194E = {
 			isa = PBXGroup;
 			children = (
+				E7AEA98B30CE22F00075414B /* StepMossaicWidgetExtension.entitlements */,
 				E75225902FEF73A90040194E /* StepMossaic.xctestplan */,
 				E752236E2FEC78CF0040194E /* StepMossaic */,
 				E752237E2FEC78D10040194E /* StepMossaicTests */,
 				E75223882FEC78D10040194E /* StepMossaicUITests */,
+				E7AEA8A630CE21450075414B /* StepMossaicWidget */,
 				E7AEA5B930CDFF690075414B /* Frameworks */,
 				E752236D2FEC78CF0040194E /* Products */,
 			);
@@ -100,6 +163,7 @@
 				E752236C2FEC78CF0040194E /* StepMossaic.app */,
 				E752237B2FEC78D10040194E /* StepMossaicTests.xctest */,
 				E75223852FEC78D10040194E /* StepMossaicUITests.xctest */,
+				E7AEA8A130CE21450075414B /* StepMossaicWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -107,6 +171,8 @@
 		E7AEA5B930CDFF690075414B /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				E7AEA8A230CE21450075414B /* WidgetKit.framework */,
+				E7AEA8A430CE21450075414B /* SwiftUI.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -121,10 +187,12 @@
 				E75223682FEC78CF0040194E /* Sources */,
 				E75223692FEC78CF0040194E /* Frameworks */,
 				E752236A2FEC78CF0040194E /* Resources */,
+				E7AEA8B130CE21460075414B /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E7AEA8AF30CE21460075414B /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				E752236E2FEC78CF0040194E /* StepMossaic */,
@@ -185,6 +253,31 @@
 			productReference = E75223852FEC78D10040194E /* StepMossaicUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		E7AEA8A030CE21450075414B /* StepMossaicWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E7AEA8B530CE21460075414B /* Build configuration list for PBXNativeTarget "StepMossaicWidgetExtension" */;
+			buildPhases = (
+				E7AEA89D30CE21450075414B /* Sources */,
+				E7AEA89E30CE21450075414B /* Frameworks */,
+				E7AEA89F30CE21450075414B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E7AEA8A630CE21450075414B /* StepMossaicWidget */,
+			);
+			name = StepMossaicWidgetExtension;
+			packageProductDependencies = (
+				E7AEA98530CE226E0075414B /* StepMossaicDomain */,
+				E7AEA98730CE22730075414B /* StepMossaicHeatmap */,
+				E7AEA98930CE22770075414B /* StepMossaicGlance */,
+			);
+			productName = StepMossaicWidgetExtension;
+			productReference = E7AEA8A130CE21450075414B /* StepMossaicWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -192,7 +285,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2650;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					E752236B2FEC78CF0040194E = {
@@ -205,6 +298,9 @@
 					E75223842FEC78D10040194E = {
 						CreatedOnToolsVersion = 26.5;
 						TestTargetID = E752236B2FEC78CF0040194E;
+					};
+					E7AEA8A030CE21450075414B = {
+						CreatedOnToolsVersion = 27.2;
 					};
 				};
 			};
@@ -230,6 +326,7 @@
 				E752236B2FEC78CF0040194E /* StepMossaic */,
 				E752237A2FEC78D10040194E /* StepMossaicTests */,
 				E75223842FEC78D10040194E /* StepMossaicUITests */,
+				E7AEA8A030CE21450075414B /* StepMossaicWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -250,6 +347,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		E75223832FEC78D10040194E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7AEA89F30CE21450075414B /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -280,6 +384,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E7AEA89D30CE21450075414B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -292,6 +403,11 @@
 			isa = PBXTargetDependency;
 			target = E752236B2FEC78CF0040194E /* StepMossaic */;
 			targetProxy = E75223862FEC78D10040194E /* PBXContainerItemProxy */;
+		};
+		E7AEA8AF30CE21460075414B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E7AEA8A030CE21450075414B /* StepMossaicWidgetExtension */;
+			targetProxy = E7AEA8AE30CE21460075414B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -330,6 +446,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -351,6 +468,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -395,6 +513,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 3;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -410,6 +529,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -426,7 +546,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = StepMossaic/StepMossaic.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -444,7 +563,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -469,7 +587,6 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = StepMossaic/StepMossaic.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -487,7 +604,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -589,6 +705,76 @@
 			};
 			name = Release;
 		};
+		E7AEA8B230CE21460075414B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = StepMossaicWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StepMossaicWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StepMossaicWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E7AEA8B330CE21460075414B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = StepMossaicWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = StepMossaicWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = StepMossaicWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 18;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic.Widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -628,6 +814,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		E7AEA8B530CE21460075414B /* Build configuration list for PBXNativeTarget "StepMossaicWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E7AEA8B230CE21460075414B /* Debug */,
+				E7AEA8B330CE21460075414B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -656,6 +851,21 @@
 		};
 		E7AEA72130CE1A110075414B /* StepMossaicGlance */ = {
 			isa = XCSwiftPackageProductDependency;
+			productName = StepMossaicGlance;
+		};
+		E7AEA98530CE226E0075414B /* StepMossaicDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E75223992FEC7A1E0040194E /* XCLocalSwiftPackageReference "../Packages/StepMossaicDomain" */;
+			productName = StepMossaicDomain;
+		};
+		E7AEA98730CE22730075414B /* StepMossaicHeatmap */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7AEA50D30CDFDAE0075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicHeatmap" */;
+			productName = StepMossaicHeatmap;
+		};
+		E7AEA98930CE22770075414B /* StepMossaicGlance */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7AEA72030CE1A110075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicGlance" */;
 			productName = StepMossaicGlance;
 		};
 /* End XCSwiftPackageProductDependency section */

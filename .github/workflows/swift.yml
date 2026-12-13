@@ -39,6 +39,7 @@ jobs:
             StepMossaic/StepMossaic \
             StepMossaic/StepMossaicTests \
             StepMossaic/StepMossaicUITests \
+            StepMossaic/StepMossaicWidget \
             Packages/StepMossaicDomain \
             Packages/StepMossaicHeatmap \
             Packages/StepMossaicGlance

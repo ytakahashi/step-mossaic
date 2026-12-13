@@ -53,6 +53,7 @@ final class StepSyncModel {
 
   private let coordinator: StepSyncCoordinator
   private let reporter: DiagnosticsReporter
+  private let glancePublisher: any GlancePublishing
   /// What the currently in-flight run should do on its next turn once it loops,
   /// so a call arriving mid-run is never lost. `.rebuild` always wins over a
   /// pending `.sync`/`.liveSync` and is never downgraded back — see
@@ -72,12 +73,15 @@ final class StepSyncModel {
 
   /// `reporter` defaults to a no-op so existing call sites (and most tests)
   /// don't need to care about diagnostics; the composition root passes
-  /// `DiagnosticsLogger.report` explicitly for the real app.
+  /// `DiagnosticsLogger.report` explicitly for the real app. `glancePublisher`
+  /// defaults to a no-op for the same reason.
   init(
     coordinator: StepSyncCoordinator,
+    glancePublisher: any GlancePublishing = NoOpGlancePublisher(),
     reporter: @escaping DiagnosticsReporter = { _, _ in }
   ) {
     self.coordinator = coordinator
+    self.glancePublisher = glancePublisher
     self.reporter = reporter
   }
 
@@ -170,6 +174,9 @@ final class StepSyncModel {
         // Drops before the reset so no observer sees stale `.ready` content in
         // the gap before the reset resolves.
         setPhase(.loading)
+        // Before the reset, so data the user asked to wipe does not stay visible
+        // outside the app while the backfill runs.
+        reportGlance(.glanceClear) { try glancePublisher.clear() }
         do {
           try coordinator.rebuildCache()
           reporter(.rebuild, .success)
@@ -247,8 +254,26 @@ final class StepSyncModel {
     }
     reporter(.refreshFrozenMarimos, .success)
 
-    resolveSettledPhase()
+    let settled = resolveSettledPhase()
     completedSyncCount += 1
+    // Only a fully settled turn is published; after a failure the previous data
+    // stays, as it does in the app.
+    if settled {
+      reportGlance(.glancePublish) { try glancePublisher.publish() }
+    }
+  }
+
+  /// Runs a publisher call and reports its outcome. A failure never reaches
+  /// `phase`: the app's own screens are unaffected by it.
+  private func reportGlance(_ operation: DiagnosticOperation, _ work: () throws -> Void) {
+    do {
+      try work()
+      reporter(operation, .success)
+    } catch GlancePublishingError.marimoRenderingFailed {
+      reporter(operation, .failure(.rendering))
+    } catch {
+      reporter(operation, .failure(.persistence))
+    }
   }
 
   /// Settles the phase from coverage alone, with no live source query.
@@ -257,13 +282,16 @@ final class StepSyncModel {
   /// rather than `.ready` over an all-unavailable cache. A coverage read
   /// failure is itself a `.persistence` failure (`coverage()` only reads the
   /// cache) — it must not be mistaken for the ordinary "no data" `.empty`.
-  private func resolveSettledPhase() {
+  /// Returns whether the read succeeded.
+  private func resolveSettledPhase() -> Bool {
     do {
       let coverage = try coordinator.coverage()
       setPhase(coverage.firstAvailableDay != nil ? .ready : .empty)
       reporter(.coverage, .success)
+      return true
     } catch {
       settle(failing: .persistence, operation: .coverage)
+      return false
     }
   }
 

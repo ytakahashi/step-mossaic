@@ -12,6 +12,8 @@ enum DiagnosticOperation: String {
   case refreshFrozenMarimos
   case coverage
   case rebuild
+  case glancePublish
+  case glanceClear
 }
 
 /// Coarse, privacy-safe classification of why an operation failed, kept
@@ -21,6 +23,7 @@ enum DiagnosticOperation: String {
 enum DiagnosticFailureKind: Equatable {
   case source
   case persistence
+  case rendering
   /// A failure that did not arrive as a recognized Domain failure type (not
   /// expected today; a defensive fallback for a future unclassified error).
   case unknown

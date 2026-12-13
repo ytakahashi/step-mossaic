@@ -31,6 +31,11 @@ struct HomeView: View {
     // phase changes; `.task(id:)` cancels the loop on disappear or phase change.
     .task { model.refreshPhase() }
     .task(id: model.phase) { await model.activate() }
+    // The day may have changed while suspended, without any new samples to tick.
+    .onForegroundReturn {
+      guard model.phase == .ready else { return }
+      await model.loadToday()
+    }
     // Own the single cache sync here and fan its shared phase out to each
     // cache-backed section, so the sections render one sync rather than each
     // racing its own backfill. Gated on Health access being resolved: syncing

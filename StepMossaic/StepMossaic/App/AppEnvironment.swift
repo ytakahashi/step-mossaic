@@ -36,7 +36,12 @@ final class AppEnvironment {
     // Overridable only so `#if DEBUG` UI-test scenarios can force a
     // deterministic, HealthKit-free `StepSource`; production call sites always
     // pass `nil` and get the real HealthKit-backed source.
-    source: (any StepSource)? = nil
+    source: (any StepSource)? = nil,
+    // Publishes nothing unless the production path asks for it, so previews and
+    // UI-test scenarios never write to the App Group.
+    makeGlancePublisher: (StepSyncCoordinator, Calendar) -> any GlancePublishing = { _, _ in
+      NoOpGlancePublisher()
+    }
   ) {
     let context = ModelContext(modelContainer)
     let source = source ?? HealthKitStepSource(calendar: calendar)
@@ -66,7 +71,21 @@ final class AppEnvironment {
     self.calendar = calendar
     self.now = now
     self.heatmapLevelScale = heatmapLevelScale
-    self.syncModel = StepSyncModel(coordinator: coordinator, reporter: DiagnosticsLogger.report)
+    self.syncModel = StepSyncModel(
+      coordinator: coordinator,
+      glancePublisher: makeGlancePublisher(coordinator, calendar),
+      reporter: DiagnosticsLogger.report
+    )
+  }
+
+  /// Syncs after the app returns from the background, where neither an appearance
+  /// nor a live tick is guaranteed, e.g. on a new day without steps yet.
+  ///
+  /// Does nothing until Health access is resolved: syncing before that always
+  /// fails and would show as a load error.
+  func syncAfterForegroundReturn() async {
+    guard source.authorizationStatus() == .requested else { return }
+    await syncModel.start()
   }
 
   /// Builds the Home today-steps view model bound to the shared step source.

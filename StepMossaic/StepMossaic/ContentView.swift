@@ -25,6 +25,8 @@ struct ContentView: View {
           Label("Settings", systemImage: "gearshape")
         }
     }
+    // Attached to the root so it runs whichever tab is showing.
+    .onForegroundReturn { await environment.syncAfterForegroundReturn() }
   }
 }
 

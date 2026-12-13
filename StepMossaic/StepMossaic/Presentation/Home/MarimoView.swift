@@ -6,6 +6,9 @@ import SwiftUI
 /// Grouped in one value so the appearance is tuned from a single place (and in
 /// previews) instead of from literals scattered across the layers. Length and
 /// blur fractions are of the drawn `baseRadius`, so the look holds at any size.
+///
+/// Raise `GlanceMarimoRenderer.version` with any change to how a marimo looks, so
+/// images already rendered for the widget are replaced.
 struct MarimoStyle {
   /// Outline samples; dense enough that straight segments read as a smooth edge.
   var sampleCount = 160

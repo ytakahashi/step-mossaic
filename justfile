@@ -8,6 +8,7 @@ format:
       StepMossaic/StepMossaic \
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
+      StepMossaic/StepMossaicWidget \
       Packages/StepMossaicDomain \
       Packages/StepMossaicHeatmap \
       Packages/StepMossaicGlance
@@ -18,6 +19,7 @@ lint:
       StepMossaic/StepMossaic \
       StepMossaic/StepMossaicTests \
       StepMossaic/StepMossaicUITests \
+      StepMossaic/StepMossaicWidget \
       Packages/StepMossaicDomain \
       Packages/StepMossaicHeatmap \
       Packages/StepMossaicGlance

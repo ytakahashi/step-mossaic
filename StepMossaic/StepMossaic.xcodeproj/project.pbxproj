@@ -549,6 +549,7 @@
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Step Mossaic";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Step Mossaic reads your step count to visualize your walking rhythm.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Step Mossaic does not write any data to Health.";
@@ -590,6 +591,7 @@
 				DEVELOPMENT_TEAM = 5Y2GAB3PLW;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Step Mossaic";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Step Mossaic reads your step count to visualize your walking rhythm.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Step Mossaic does not write any data to Health.";

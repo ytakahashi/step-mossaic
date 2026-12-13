@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		E752239B2FEC7A1E0040194E /* StepMossaicDomain in Frameworks */ = {isa = PBXBuildFile; productRef = E752239A2FEC7A1E0040194E /* StepMossaicDomain */; };
 		E7AEA50F30CDFDAE0075414B /* StepMossaicHeatmap in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */; };
+		E7AEA72230CE1A110075414B /* StepMossaicGlance in Frameworks */ = {isa = PBXBuildFile; productRef = E7AEA72130CE1A110075414B /* StepMossaicGlance */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -60,6 +61,7 @@
 			files = (
 				E752239B2FEC7A1E0040194E /* StepMossaicDomain in Frameworks */,
 				E7AEA50F30CDFDAE0075414B /* StepMossaicHeatmap in Frameworks */,
+				E7AEA72230CE1A110075414B /* StepMossaicGlance in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -131,6 +133,7 @@
 			packageProductDependencies = (
 				E752239A2FEC7A1E0040194E /* StepMossaicDomain */,
 				E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */,
+				E7AEA72130CE1A110075414B /* StepMossaicGlance */,
 			);
 			productName = StepMossaic;
 			productReference = E752236C2FEC78CF0040194E /* StepMossaic.app */;
@@ -217,6 +220,7 @@
 			packageReferences = (
 				E75223992FEC7A1E0040194E /* XCLocalSwiftPackageReference "../Packages/StepMossaicDomain" */,
 				E7AEA50D30CDFDAE0075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicHeatmap" */,
+				E7AEA72030CE1A110075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicGlance" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E752236D2FEC78CF0040194E /* Products */;
@@ -443,6 +447,7 @@
 				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -485,6 +490,7 @@
 				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = net.ytakahashi.StepMossaic;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
@@ -633,6 +639,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Packages/StepMossaicHeatmap;
 		};
+		E7AEA72030CE1A110075414B /* XCLocalSwiftPackageReference "../Packages/StepMossaicGlance" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/StepMossaicGlance;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -643,6 +653,10 @@
 		E7AEA50E30CDFDAE0075414B /* StepMossaicHeatmap */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = StepMossaicHeatmap;
+		};
+		E7AEA72130CE1A110075414B /* StepMossaicGlance */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = StepMossaicGlance;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

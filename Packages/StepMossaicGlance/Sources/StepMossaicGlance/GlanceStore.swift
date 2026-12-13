@@ -93,16 +93,22 @@ public struct GlanceStore: Sendable {
     }
   }
 
-  /// Removes the stored content and every image. Does nothing when none exist.
-  public func clear() throws {
+  /// Removes the stored content and every image. Returns whether anything was
+  /// stored.
+  @discardableResult
+  public func clear() throws -> Bool {
+    var removedAny = false
     do {
       // Content first, so a failure part-way never leaves it naming a removed image.
       try FileManager.default.removeItem(at: contentURL)
+      removedAny = true
     } catch CocoaError.fileNoSuchFile {}
 
     for name in try storedImages() {
       try FileManager.default.removeItem(at: url(for: name))
+      removedAny = true
     }
+    return removedAny
   }
 
   private func url(for name: MarimoImageName) -> URL {

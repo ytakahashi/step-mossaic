@@ -114,6 +114,9 @@ extension AppStartupModel {
     #endif
     return AppStartupModel(
       makeContainer: { try AppModelContainer.make() },
+      makeEnvironment: {
+        AppEnvironment(modelContainer: $0, makeGlancePublisher: GlancePublisher.live)
+      },
       reporter: DiagnosticsLogger.report
     )
   }

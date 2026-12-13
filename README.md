@@ -12,6 +12,7 @@ StepMossaic/
     Data/Persistence/    SwiftData cache models (@Model records)
     Data/Mapping/        Record <-> domain value conversions
     Data/Repositories/   SwiftData-backed StepLogStore / MarimoStore
+    Glance/              Publishing of synced data to the App Group for the widget
     Presentation/        SwiftUI screens and shared UI components
   StepMossaicTests/
   StepMossaicUITests/

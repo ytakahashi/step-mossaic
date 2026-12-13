@@ -26,10 +26,11 @@ nonisolated struct MarimoShareImage: Transferable {
   /// Renders the 1080 × 1350 PNG handed to the share destination.
   @MainActor
   func pngData() throws -> Data {
-    try Self.renderPNG(
-      MarimoShareCard(marimo: marimo, monthTitle: monthTitle, detail: detail)
+    try PNGRenderer.pngData(
+      of: MarimoShareCard(marimo: marimo, monthTitle: monthTitle, detail: detail)
         .environment(\.locale, locale),
-      scale: 3
+      scale: 3,
+      isOpaque: true
     )
   }
 
@@ -46,26 +47,13 @@ nonisolated struct MarimoShareImage: Transferable {
     /// Renders the small PNG shown in the share preview.
     @MainActor
     func pngData() throws -> Data {
-      try MarimoShareImage.renderPNG(
-        MarimoView(parameters: marimo.parameters, style: .shelf)
+      try PNGRenderer.pngData(
+        of: MarimoView(parameters: marimo.parameters, style: .shelf)
           .frame(width: 72, height: 72)
           .background(Color.white),
-        scale: 2
+        scale: 2,
+        isOpaque: true
       )
     }
-  }
-
-  /// Reports a failed render to the share system instead of exporting an empty image.
-  private enum RenderError: Error {
-    case pngEncodingFailed
-  }
-
-  @MainActor
-  private static func renderPNG(_ content: some View, scale: CGFloat) throws -> Data {
-    let renderer = ImageRenderer(content: content.environment(\.colorScheme, .light))
-    renderer.scale = scale
-    renderer.isOpaque = true
-    guard let data = renderer.uiImage?.pngData() else { throw RenderError.pngEncodingFailed }
-    return data
   }
 }

@@ -278,16 +278,18 @@ func storeClears() throws {
   try withTemporaryDirectory { directory in
     // Arrange
     let store = GlanceStore(directory: directory)
-    try store.clear()
+    let clearedEmptyStore = try store.clear()
     let name = MarimoImageName(parameters: makeParameters(), renderVersion: 1)
     try store.save(
       makeContent(at: makeDate(2026, 12, 12), marimoImage: name), marimoPNG: png,
       calendar: calendar)
 
     // Act
-    try store.clear()
+    let cleared = try store.clear()
 
     // Assert
+    #expect(!clearedEmptyStore)
+    #expect(cleared)
     #expect(store.load(calendar: calendar) == .noData)
     #expect(try fileNames(in: directory).isEmpty)
   }

@@ -32,12 +32,12 @@ support_heading: "Support"
 support_body: >-
   Have a question, or run into a problem? Reach out and we'll help.
 support_email: "yt01tc@gmail.com"
-
 privacy_heading: "Privacy Policy"
-privacy_updated: "Last updated: July 11, 2026"
+privacy_updated: "Last updated: December 16, 2026"
 privacy_intro: >-
-  Step Mossaic is designed so your health data never leaves your device.
-  This section explains what the app accesses and how it's used.
+  Step Mossaic uses step counts from Apple Health to show your activity in
+  the app and its widget. The app stores its cache and widget data on your
+  iPhone.
 privacy_sections:
   - heading: "Data the app accesses"
     body: >-
@@ -47,32 +47,42 @@ privacy_sections:
       (heart rate, sleep, workouts, etc).
   - heading: "How your data is used"
     body: >-
-      Step counts are used only to render the heatmap and the monthly
-      marimo growth visualization inside the app. A local cache of daily
-      step totals is stored on your device and never leaves it — Step
-      Mossaic has no servers, performs no network requests, and includes no
-      analytics, advertising, or crash-reporting SDKs. This local cache is
-      never uploaded to iCloud or any other cloud service.
+      The app caches daily step totals to generate heatmaps and show
+      monthly marimo growth. For the home screen widget, the app saves
+      today's step count, the date and time of the last update, an image
+      of this month's marimo, and daily activity levels for recent weeks
+      in a storage area shared by the app and its widget. The widget
+      uses this saved data without requesting access to Apple Health.
+      The app marks its local cache and widget data for exclusion from
+      iCloud Backup. Depending on your settings, Apple may also display
+      the widget on supported devices such as your Mac.
   - heading: "Sharing with third parties"
     body: >-
-      Step Mossaic does not share, sell, transmit, or otherwise disclose
-      your Health data to any third party, for any purpose, including
-      advertising or analytics. Step Mossaic does not include third-party
-      analytics, advertising, tracking, or data-collection SDKs.
+      Step Mossaic has no servers and does not automatically send your
+      Health data to the developer or to third parties. It does not sell
+      your Health data or include analytics, advertising, tracking, or
+      crash-reporting SDKs. If you choose Share Marimo, you can share an
+      image that may include your monthly step total, daily average, and
+      activity heatmap using the destination you select.
   - heading: "Your controls"
     body: >-
       You can grant or revoke the app's access to Health data at any time
       from the Health app. Inside the app's Settings tab, Rebuild cache
       deletes the app's local copy of your step history and re-reads it
       from Health — this does not affect the data stored in Health itself.
-      Deleting the app removes its local cache entirely. This does not affect
-      the data stored in Health as well.
+      The app also tries to clear saved widget data before rebuilding.
+      It recreates widget data when step history is available after a
+      successful sync and the new widget data can be saved. If both
+      clearing and refreshing the widget data fail, the widget may
+      continue to show previous data. Deleting the app removes its local
+      cache and saved widget data. Your records in Apple Health remain.
   - heading: "Local cache retention"
     body: >-
-      Cached daily step totals and monthly marimos remain on your device until
-      you rebuild the cache or delete the app. Revoking Health access prevents
-      future reads but does not automatically delete data already cached by
-      Step Mossaic.
+      Step Mossaic keeps cached daily step totals and monthly marimos
+      locally until you rebuild the cache or delete the app. Saved widget
+      data is replaced as the widget's contents change. Revoking Health
+      access prevents future reads but does not automatically delete the
+      cache or saved widget data.
   - heading: "Changes to this policy"
     body: >-
       If this policy changes, the "Last updated" date above will be

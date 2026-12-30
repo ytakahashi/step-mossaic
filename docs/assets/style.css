@@ -155,6 +155,8 @@ nav.top a:focus-visible {
 }
 
 .feature p {
+  /* Avoids leaving a single word on the last line where supported. */
+  text-wrap: pretty;
   color: var(--muted);
   margin: 0;
   font-size: 0.95rem;
@@ -163,12 +165,23 @@ nav.top a:focus-visible {
 .screenshots {
   display: flex;
   gap: 16px;
-  flex-wrap: wrap;
   margin-top: 8px;
+  padding-bottom: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.screenshots:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .screenshot {
+  /* Without this, the images shrink to fit instead of overflowing. */
+  flex: none;
   width: 180px;
+  scroll-snap-align: start;
   border-radius: 10px;
   border: 1px dashed var(--line);
 }

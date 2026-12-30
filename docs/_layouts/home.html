@@ -23,11 +23,12 @@ layout: base
 
   <section class="section">
     <div class="wrap">
-      <h2>{{ t.screenshots_heading }}</h2>
-      <div class="screenshots">
+      <h2 id="screenshots-heading">{{ t.screenshots_heading }}</h2>
+      <div class="screenshots" role="group" aria-labelledby="screenshots-heading" tabindex="0">
         <img class="screenshot" src="{{ '/assets/images/1_home.PNG' | relative_url }}" alt="Home screen showing today's steps, a monthly marimo, and a three-month heatmap" />
-        <img class="screenshot" src="{{ '/assets/images/2_shelf.PNG' | relative_url }}" alt="Shelf screen showing marimos created for previous months" />
-        <img class="screenshot" src="{{ '/assets/images/3_details.PNG' | relative_url }}" alt="Monthly detail screen showing a marimo and its step heatmap" />
+        <img class="screenshot" src="{{ '/assets/images/2_shelf.PNG' | relative_url }}" alt="Monthly detail sheet opened over the shelf of past marimos" />
+        <img class="screenshot" src="{{ '/assets/images/3_details.PNG' | relative_url }}" alt="Monthly detail screen showing a marimo, step totals, a heatmap, and the weekday rhythm" />
+        <img class="screenshot" src="{{ '/assets/images/4_widget.PNG' | relative_url }}" alt="Medium widget showing this month's marimo, today's steps, and a recent heatmap" />
       </div>
     </div>
   </section>

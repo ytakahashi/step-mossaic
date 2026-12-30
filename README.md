@@ -1,27 +1,23 @@
 # Step Mossaic
 
-Step Mossaic is an iPhone app that visualizes daily walking rhythm with a heatmap and monthly marimo-like artifacts.
+Step Mossaic is an iPhone app that visualizes daily walking rhythm with a heatmap and monthly marimo-like artifacts. It reads step counts from Apple Health and keeps its data on the device.
 
-## Current Structure
+## Structure
 
 ```text
 StepMossaic/
-  StepMossaic.xcodeproj
-  StepMossaic/
-    App/                 App-level setup such as SwiftData container wiring
-    Data/Persistence/    SwiftData cache models (@Model records)
-    Data/Mapping/        Record <-> domain value conversions
-    Data/Repositories/   SwiftData-backed StepLogStore / MarimoStore
-    Glance/              Publishing of synced data to the App Group for the widget
-    Presentation/        SwiftUI screens and shared UI components
-  StepMossaicTests/
-  StepMossaicUITests/
-  StepMossaicWidget/     Home Screen widget extension; shows what the app published
+  StepMossaic/           App: SwiftUI screens, HealthKit and SwiftData access
+  StepMossaicWidget/     Home Screen widget extension
+  StepMossaicTests/      App unit tests
+  StepMossaicUITests/    UI tests
 
 Packages/
-  StepMossaicDomain/     Local Swift package for pure domain logic
-  StepMossaicHeatmap/    Local Swift package for heatmap colors and weekday-aligned layout
-  StepMossaicGlance/     Local Swift package for the data shown outside the app
+  StepMossaicDomain/     Domain logic and the protocols the app implements
+  StepMossaicHeatmap/    Heatmap colors and weekday-aligned layout
+  StepMossaicGlance/     Data shown outside the app: storage and timeline decisions
+
+docs/                    Website and privacy policy
+store/                   App Store listing and screenshots
 ```
 
 ## Architecture
@@ -32,119 +28,36 @@ The app is organized as MVVM with a layered dependency direction:
 Presentation -> Domain <- Data
 ```
 
-- `StepMossaicDomain` is a local Swift package with no SwiftUI, SwiftData, UIKit, or HealthKit dependency.
-- `StepMossaicHeatmap` is a local Swift package that decides how a heatmap reads:
-  the color of each level and the weekday-aligned placement of days. It depends on
-  `StepMossaicDomain` and SwiftUI, never on the app. Deriving levels from steps
-  stays in the domain.
-- `StepMossaicGlance` is a local Swift package that stores the data shown outside the
-  app and decides what to show from it over time. It depends on `StepMossaicDomain`
-  and Foundation only, so it runs in tests without WidgetKit.
-- App-side `Data` implements the Domain store protocols against SwiftData
-  (`SwiftDataStepLogStore`, `SwiftDataMarimoStore`); these are main-actor isolated
-  because they wrap a single, non-`Sendable` `ModelContext`. The HealthKit
-  `StepSource` implementation is not yet wired.
-- `StepMossaicWidget` only reads what the app stored through `StepMossaicGlance`. It
-  never queries HealthKit or draws a marimo, which would come close to the memory
-  limit of an extension.
-- App-side `Presentation` currently contains the initial `TabView` skeleton: Home, Shelf, and Settings.
+- `StepMossaicDomain` does not depend on SwiftUI, SwiftData, UIKit, or HealthKit. The
+  app's `Data` layer implements its protocols with HealthKit and SwiftData.
+- `StepMossaicHeatmap` depends on `StepMossaicDomain` and SwiftUI. It decides how a
+  heatmap reads; deriving levels from steps stays in the domain.
+- `StepMossaicGlance` depends on `StepMossaicDomain` and Foundation only, so it runs in
+  tests without WidgetKit.
+- `AppEnvironment` is the composition root, where the app's stores, sync, and view
+  models are created.
+- After a sync, the app publishes data and a rendered marimo image to an App Group
+  through `StepMossaicGlance`. The widget only reads them. It never queries HealthKit or
+  draws a marimo, which would come close to the memory limit of an extension.
 
-## Verification
+## Development
 
-Following commands are also configured using [justfile](./justfile) (`just`) and [lefthook.yml](./lefthook.yml) (`lefthook`).
+Requirements:
 
-`xcbeautify` is optional but recommended for Xcode command output.
+- Xcode 26 or later (CI uses the version set in [swift.yml](./.github/workflows/swift.yml))
+- [just](https://github.com/casey/just) and [xcbeautify](https://github.com/cpisciotta/xcbeautify)
+- [lefthook](https://github.com/evilmartians/lefthook) (optional): run `lefthook install`
+  to lint staged files before each commit
 
-### Test Categories
+Format, lint, build, and test commands are defined in the [justfile](./justfile). Run
+`just --list` to see them.
 
-- Domain package tests (`Packages/StepMossaicDomain/Tests`)
-  - Pure domain logic.
-  - Runs without an iOS simulator.
-- Heatmap package tests (`Packages/StepMossaicHeatmap/Tests`)
-  - Heatmap colors and layout.
-  - Runs without an iOS simulator.
-- Glance package tests (`Packages/StepMossaicGlance/Tests`)
-  - File storage and timeline decisions.
-  - Runs without an iOS simulator.
-- App unit tests (`StepMossaic/StepMossaicTests`)
-  - App-side unit tests, including SwiftData stores with in-memory persistence.
-  - Run through the `StepMossaicUnitTests` scheme.
-  - This scheme references only `StepMossaicTests.xctest`, so it does not build
-    or sign the UI test bundle.
-- UI tests (`StepMossaic/StepMossaicUITests`)
-  - Launches the app in a simulator.
-  - Run through the `StepMossaicUITests` scheme.
-  - These are slower because Xcode must build, install, sign, and launch the app
-    and UI test runner on a concrete simulator.
-
-The app scheme (`StepMossaic`) remains available for normal app build/run
-workflows. For command-line testing, prefer the dedicated unit/UI test schemes so
-the intended test target is explicit.
-
-### Run Tests
-
-Run the pure domain package tests:
+Package tests run on macOS without a simulator. `test-app` and `test-ui` use an iPhone 17
+simulator unless given another destination:
 
 ```sh
-swift test --package-path Packages/StepMossaicDomain
+just test-app "id=<SIMULATOR-UDID>"
 ```
 
-Run the heatmap package tests:
-
-```sh
-swift test --package-path Packages/StepMossaicHeatmap
-```
-
-Run the glance package tests:
-
-```sh
-swift test --package-path Packages/StepMossaicGlance
-```
-
-Run app unit tests on a concrete simulator:
-
-```sh
-xcodebuild test \
-  -project StepMossaic/StepMossaic.xcodeproj \
-  -scheme StepMossaicUnitTests \
-  -destination id=<SIMULATOR-UDID> | xcbeautify
-```
-
-Run UI tests only when needed:
-
-```sh
-xcodebuild test \
-  -project StepMossaic/StepMossaic.xcodeproj \
-  -scheme StepMossaicUITests \
-  -destination id=<SIMULATOR-UDID> | xcbeautify
-```
-
-For a faster build-only smoke check, use a generic simulator destination. This
-does not run tests on a booted simulator:
-
-```sh
-xcodebuild build-for-testing \
-  -project StepMossaic/StepMossaic.xcodeproj \
-  -scheme StepMossaicUnitTests \
-  -destination 'generic/platform=iOS Simulator' | xcbeautify
-```
-
-List available simulator IDs:
-
-```sh
-xcrun simctl list devices available
-```
-
-## Format and Lint
-
-Format Swift files:
-
-```sh
-xcrun swift-format format --in-place --recursive --parallel StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests StepMossaic/StepMossaicWidget Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
-```
-
-Lint Swift files:
-
-```sh
-xcrun swift-format lint --recursive --parallel --strict StepMossaic/StepMossaic StepMossaic/StepMossaicTests StepMossaic/StepMossaicUITests StepMossaic/StepMossaicWidget Packages/StepMossaicDomain Packages/StepMossaicHeatmap Packages/StepMossaicGlance
-```
+UI tests are slower because they launch the app, so CI runs them only when triggered
+manually.

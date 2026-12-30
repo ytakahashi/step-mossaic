@@ -13,18 +13,33 @@ features:
     swatch: "#3d7a42"
     body: >-
       Each day fills in based on your steps relative to the period you're
-      viewing — no fixed daily goals, and no comparisons to other people.
+      viewing — no fixed daily goals, and no comparisons to others.
   - title: "A marimo that grows with you"
     swatch: "#5fa35a"
     body: >-
       A new marimo starts small on the first of each month. Its size, color,
-      and shape shift with how much — and how steadily — you walked that
-      month.
+      and shape shift with how much — and how steadily — you walked.
   - title: "A shelf of every month"
     swatch: "#a9d9a0"
     body: >-
-      After the month ends, its marimo settles onto the shelf and becomes a
-      quiet record of how the month felt.
+      After the month ends, its marimo settles onto the shelf as a quiet
+      record of how the month felt.
+  - title: "A closer look at each month"
+    swatch: "#2f6335"
+    body: >-
+      Open a marimo on the shelf to see that month's record, your most active
+      day, your weekday rhythm, and how it compares with the previous month.
+  - title: "A marimo on your Home Screen"
+    swatch: "#4f9150"
+    body: >-
+      Add a small or medium widget to see this month's marimo and today's
+      steps. The medium size adds your recent heatmap. It updates when you
+      open the app.
+  - title: "A month you can share"
+    swatch: "#86bf7c"
+    body: >-
+      Save or send a past month's marimo as an image, along with its
+      heatmap, total steps, and daily average.
 
 screenshots_heading: "Screenshots"
 

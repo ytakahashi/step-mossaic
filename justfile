@@ -1,3 +1,6 @@
+# Without pipefail, a recipe piped into xcbeautify succeeds even when xcodebuild fails.
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
 # Set the default recipe to list all available recipes
 default:
     @just --list
@@ -36,21 +39,21 @@ test-heatmap:
 test-glance:
     swift test --package-path Packages/StepMossaicGlance
 
-# Run app unit tests on a simulator (defaults to iPhone 17)
 # Usage:
 #   just test-app
 #   just test-app "platform=iOS Simulator,name=iPhone 17"
+# Run app unit tests on a simulator (defaults to iPhone 17)
 test-app destination="platform=iOS Simulator,name=iPhone 17":
     xcodebuild test \
       -project StepMossaic/StepMossaic.xcodeproj \
       -scheme StepMossaicUnitTests \
       -destination "{{destination}}" | xcbeautify
 
-# Run app UI tests on a simulator (defaults to iPhone 17)
 # Usage:
 #   just test-ui
 #   just test-ui "platform=iOS Simulator,name=iPhone 17"
 #   just test-ui "id=292EE662-6262-4FA4-B2CB-E3DAC5CBC9BC"
+# Run app UI tests on a simulator (defaults to iPhone 17)
 test-ui destination="platform=iOS Simulator,name=iPhone 17":
     xcodebuild test \
       -project StepMossaic/StepMossaic.xcodeproj \
